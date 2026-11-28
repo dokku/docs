@@ -6759,6 +6759,7 @@ The k3s plugin requires usage of a docker registry to store deployed image artif
 <p>Clusters can be initialized via the <code>scheduler-k3s:initialize</code> command. This will start a k3s cluster on the Dokku node itself.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dokku<span class="w"> </span>scheduler-k3s:initialize
 </code></pre></div>
+<p>Initializing a cluster downloads and installs a number of components, many of which are served from GitHub releases. To ride out transient download errors, the apt package installs, the k3s installer download and run, the system manifests, the helm chart downloads, and the helper command downloads are each retried up to 5 times with exponential backoff before the command fails.</p>
 <p>By default, the k3s installation can run both app and system workloads. For clusters where app workloads are run on distinct worker nodes, initialize the cluster with the <code>--taint-scheduling</code> flag, which will allow <em>only</em> Critical cluster components on the k3s control-plane nodes.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dokku<span class="w"> </span>scheduler-k3s:initialize<span class="w"> </span>--taint-scheduling
 </code></pre></div>
@@ -6782,6 +6783,7 @@ The k3s plugin requires usage of a docker registry to store deployed image artif
 <p class="admonition-title">Warning</p>
 <p>The <code>dokku</code> user <em>must</em> be able to ssh onto the server in order to connect nodes to the cluster. The remote user must be root or have sudo enabled, or the install will fail.</p>
 </div>
+<p>When adding a node, the remote apt package installs, the k3s installer download, and the k3s installer run are each retried up to 5 times with exponential backoff before the command fails.</p>
 <h4 id="adding-a-worker-node">Adding a worker node<a class="headerlink" href="#adding-a-worker-node" title="Permanent link">&para;</a></h4>
 <p>Nodes that run app workloads can be added via the <code>scheduler-k3s:cluster:add</code> command. This will ssh onto the specified server, install k3s, and join it to the current Dokku node in worker mode. Workers are typically used to run app workloads.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>scheduler-k3s:cluster:add<span class="w">  </span>ssh://root@worker-1.example.com
@@ -7534,6 +7536,7 @@ Users with older installations will need to manually install Keda.</p>
 <p>Alternatively, a comma separated list of chart names can be specified to only force install the specified charts:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-114-1" name="__codelineno-114-1" href="#__codelineno-114-1"></a>dokku<span class="w"> </span>scheduler-k3s:ensure-charts<span class="w"> </span>--charts<span class="w"> </span>cert-manager
 </code></pre></div>
+<p>Chart downloads and the system manifests applied by <code>scheduler-k3s:ensure-charts</code> are retried up to 5 times with exponential backoff before the command fails.</p>
 <h4 id="replacing-the-entire-chart-override-set">Replacing the entire chart override set<a class="headerlink" href="#replacing-the-entire-chart-override-set" title="Permanent link">&para;</a></h4>
 <p>The per-property form above changes one chart override at a time, so matching the stored overrides for a chart to a declared set means computing the difference and issuing one command per added, changed and removed property. The <code>--replace</code> flag writes the whole override map for a chart in a single call, taking the chart name followed by <code>property=value</code> pairs instead of a single <code>&lt;chart-name&gt;.&lt;property&gt;</code> argument and value.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-115-1" name="__codelineno-115-1" href="#__codelineno-115-1"></a>dokku<span class="w"> </span>scheduler-k3s:charts:set<span class="w"> </span>--replace<span class="w"> </span>cert-manager<span class="w"> </span><span class="nv">installCRDs</span><span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="nv">replicaCount</span><span class="o">=</span><span class="m">2</span>
