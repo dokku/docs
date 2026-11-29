@@ -6581,10 +6581,20 @@
 <a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>property-name
 </code></pre></div>
 <p>Changing these value globally or on a per-app basis will require rebuilding the nginx config via the <code>proxy:build-config</code> command.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Validation is not performed against the values, and they are used as is within Dokku. The exceptions are <code>http2</code> and <code>http3</code>, which only accept <code>true</code> or <code>false</code>, and <code>proxy-keepalive</code>, which only accepts an integer.</p>
-</div>
+<p>Values are validated when they are set:</p>
+<ul>
+<li>Timeouts (<code>*-timeout</code>) take an nginx time value, such as <code>60s</code>, <code>30</code> or <code>1m</code>.</li>
+<li><code>client-max-body-size</code>, <code>proxy-buffer-size</code> and <code>proxy-busy-buffers-size</code> take a size, such as <code>8k</code> or <code>1m</code>, and <code>proxy-buffers</code> takes a number and a size, such as <code>8 8k</code>.</li>
+<li><code>hsts-max-age</code> and <code>proxy-keepalive</code> take an integer.</li>
+<li><code>access-log-path</code> and <code>error-log-path</code> take <code>off</code> or an absolute path, and <code>access-log-format</code> takes the name of a log format.</li>
+<li><code>proxy-buffering</code>, <code>underscore-in-headers</code> and <code>x-forwarded-ssl</code> take <code>on</code> or <code>off</code>.</li>
+<li><code>disable-custom-config</code>, <code>hsts</code>, <code>hsts-include-subdomains</code>, <code>hsts-preload</code>, <code>http2</code> and <code>http3</code> take <code>true</code> or <code>false</code>.</li>
+<li><code>proxy-http-version</code> takes <code>1.0</code>, <code>1.1</code> or <code>2</code>.</li>
+<li><code>bind-address-ipv4</code> and <code>bind-address-ipv6</code> take an IPv4 or IPv6 address.</li>
+<li><code>nginx-conf-sigil-path</code> takes a relative path within the app, and <code>nginx-service-command</code> takes an absolute path.</li>
+<li>Any other value may not contain semicolons, braces, quotes, backslashes or newlines.</li>
+</ul>
+<p>An empty value always unsets the property. When an app uses the <code>k3s</code> scheduler, a deploy fails before the build starts if a stored value does not match its format, for example one set before these checks existed.</p>
 <table>
 <thead>
 <tr>
@@ -6701,7 +6711,7 @@
 <td>nginx-service-command</td>
 <td></td>
 <td>string</td>
-<td>Full path to an executable script or binary to invoke instead of the system's init process when interacting with nginx</td>
+<td>Full path to an executable script or binary to invoke instead of the system's init process when interacting with nginx. This property can only be set globally</td>
 </tr>
 <tr>
 <td>proxy-buffer-size</td>
@@ -7089,10 +7099,10 @@ These headers indicate the IP address of the original client making the request,
 </tr>
 <tr>
 <td><code>nginx-service-command</code></td>
-<td>app + global</td>
+<td>global only</td>
 <td>none</td>
 <td><code>--nginx-nginx-service-command</code>, <code>--nginx-global-nginx-service-command</code>, <code>--nginx-computed-nginx-service-command</code></td>
-<td>Override command used by <code>nginx:start</code>/<code>nginx:stop</code>/<code>nginx:reload</code></td>
+<td>Override command used by <code>nginx:start</code>/<code>nginx:stop</code>/<code>nginx:reload</code>. App-level values set before this property became global only are ignored</td>
 </tr>
 <tr>
 <td><code>proxy-buffer-size</code></td>
