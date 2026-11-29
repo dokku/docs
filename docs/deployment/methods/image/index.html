@@ -2714,6 +2714,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#specifying-a-build-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specifying a build directory
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5132,6 +5143,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#specifying-a-build-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Specifying a build directory
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5181,6 +5203,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dokku<span class="w"> </span>git:from-image<span class="w"> </span>--force<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest
 </code></pre></div>
 <p>This is useful when the remote image has been updated but the tag remains the same.</p>
+<p>An image whose repository is used by another app on the Dokku host - such as <code>dokku/other-app</code>, or the <code>image-repo</code> another app pushes to via the <a href="../../../advanced-usage/registry-management/">registry plugin</a> - cannot be specified for <code>git:from-image</code>. To deploy an image built for one app in another app, push it to a registry under a repository of its own and deploy it from there.</p>
 <p>Triggering a build with the same arguments multiple times will result in Dokku exiting <code>0</code> early as there will be no changes detected. If the image tag is reused but the underlying image is different, it is recommended to use the image digest instead of the tag. This can be retrieved via the following command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># for images pushed to a remote registry</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>inspect<span class="w"> </span>--format<span class="o">=</span><span class="s1">'{{index .RepoDigests 0}}'</span><span class="w"> </span><span class="nv">$IMAGE_NAME</span>
@@ -5197,11 +5220,11 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>git:from-image<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="s2">"Camila"</span><span class="w"> </span><span class="s2">"camila@example.com"</span>
 </code></pre></div>
 <p>If the image is a private image that requires a docker login to access, the <code>registry:login</code> command should be used to log into the registry. See the <a href="../../../advanced-usage/registry-management/#logging-into-a-registry">registry documentation</a> for more details on this process.</p>
-<p>Finally, certain images may require a custom build context in order for <code>ONBUILD ADD</code> and <code>ONBUILD COPY</code> statements to succeed. A custom build context can be specified via the <code>--build-dir</code> flag. All files in the specified <code>build-dir</code> will be copied into the repository for use within the <code>docker build</code> process. The build context <em>must</em> be specified on each deploy, and is not otherwise persisted between builds.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>git:from-image<span class="w"> </span>--build-dir<span class="w"> </span>path/to/build<span class="w"> </span>node-js-app<span class="w"> </span>domy-registrykku/node-js-getting-started:latest<span class="w"> </span><span class="s2">"Camila"</span><span class="w"> </span><span class="s2">"camila@example.com"</span>
+<p>Finally, certain images may require a custom build context in order for <code>ONBUILD ADD</code> and <code>ONBUILD COPY</code> statements to succeed. A custom build context can be specified via the <code>--build-dir</code> flag. All files in the specified <code>build-dir</code> will be copied into the repository for use within the <code>docker build</code> process. The build context <em>must</em> be specified on each deploy, and is not otherwise persisted between builds. See <a href="#specifying-a-build-directory">specifying a build directory</a> for the directories that may be used.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>git:from-image<span class="w"> </span>--build-dir<span class="w"> </span>/var/lib/dokku/data/git/node-js-app/build-dir<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="s2">"Camila"</span><span class="w"> </span><span class="s2">"camila@example.com"</span>
 </code></pre></div>
 <p>See the <a href="../../builders/dockerfiles/">dockerfile documentation</a> to learn about the different ways to configure Dockerfile-based deploys.</p>
-<p>The image used for a <code>git:from-image</code> or <code>git:load-image</code> deploy is stored in the <code>source-image</code> git property, which can be viewed via <code>dokku git:report node-js-app --git-source-image</code>. This property is only changed while the app's deploy lock is held. If the deploy fails, the deploy branch is rolled back and the property is restored to its previous value, so it always refers to the image the repository was last successfully deployed from. Deploying via other methods - such as <code>git push</code>, <code>git:from-archive</code>, or <code>git:sync</code> - clears the property.</p>
+<p>The image used for a <code>git:from-image</code> or <code>git:load-image</code> deploy is stored in the <code>source-image</code> git property, which can be viewed via <code>dokku git:report node-js-app --git-source-image</code>. This property is only changed while the app's deploy lock is held. If the deploy fails, the deploy branch is rolled back and the property is restored to its previous value, so it always refers to the image the repository was last successfully deployed from. Deploying via other methods - such as <code>git push</code>, <code>git:from-archive</code>, or <code>git:sync</code> - clears the property. The property is managed by these deploys, and cannot be set via <code>git:set</code>.</p>
 <h2 id="initializing-an-app-repository-from-a-remote-image-without-a-registry">Initializing an app repository from a remote image without a registry<a class="headerlink" href="#initializing-an-app-repository-from-a-remote-image-without-a-registry" title="Permanent link">&para;</a></h2>
 <div class="admonition tip">
 <p class="admonition-title">New</p>
@@ -5210,16 +5233,12 @@
 <p>A Dokku app repository can be initialized or updated from the contents of an image archive tar file via the <code>git:load-image</code> command. This method can be used when a Docker Registry is unavailable to act as an intermediary for storing an image, such as when building an image in CI and deploying directly from that image.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>image<span class="w"> </span>save<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>dokku@dokku.me<span class="w"> </span>git:load-image<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest
 </code></pre></div>
-<p>In the above example, we are saving the image to a tar file via <code>docker image save</code>, streaming that to the Dokku host, and then running <code>git:load-image</code> on the incoming stream. Dokku will build the app as if the repository contained <em>only</em> a <code>Dockerfile</code> with the following content:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">my-registry/node-js-getting-started:latest</span>
+<p>In the above example, we are saving the image to a tar file via <code>docker image save</code>, streaming that to the Dokku host, and then running <code>git:load-image</code> on the incoming stream. The specified docker image is used to select an image from the archive, and that image is loaded under an app-specific tag in the form <code>dokku/node-js-app:load-&lt;id&gt;</code>, where <code>&lt;id&gt;</code> is derived from the image's digest. No other image names contained in the archive are loaded. Dokku will then build the app as if the repository contained <em>only</em> a <code>Dockerfile</code> with the following content:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">dokku/node-js-app:load-9d187c3025d0</span>
 </code></pre></div>
-<p>When deploying an app via <code>git:load-image</code>, it is highly recommended to use a unique image tag when building the image. Not doing so will result in Dokku exiting <code>0</code> early as there will be no changes detected. If the image tag is reused but the underlying image is different, it is recommended to use the image digest instead of the tag. This can be retrieved via the following command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># for images pushed to a remote registry</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>inspect<span class="w"> </span>--format<span class="o">=</span><span class="s1">'{{index .RepoDigests 0}}'</span><span class="w"> </span><span class="nv">$IMAGE_NAME</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># for images built locally and not pushed to a registry</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># use when the previous command output is empty</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>docker<span class="w"> </span>images<span class="w"> </span>--no-trunc<span class="w"> </span>--quiet<span class="w"> </span><span class="nv">$IMAGE_NAME</span>
+<p>As the app-specific tag changes whenever the loaded image changes, reusing an image tag for a different image will still result in a new deploy.</p>
+<p>The specified docker image must either be a <code>name:tag</code> contained in the archive, or a <code>name@sha256:&lt;digest&gt;</code> reference where the digest is the image ID or the manifest digest of an image in the archive. The image ID can be retrieved via the following command:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>images<span class="w"> </span>--no-trunc<span class="w"> </span>--quiet<span class="w"> </span><span class="nv">$IMAGE_NAME</span>
 </code></pre></div>
 <p>The resulting <code>git:load-image</code> call would then be:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># where the image sha is: sha256:9d187c3025d03c033dcc71e3a284fee53be88cc4c0356a19242758bc80cab673</span>
@@ -5228,10 +5247,19 @@
 <p>The <code>git:load-image</code> command can optionally take a git <code>user.name</code> and <code>user.email</code> argument (in that order) to customize the author. If the arguments are left empty, they will fallback to <code>Dokku</code> and <code>automated@dokku.sh</code>, respectively.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>image<span class="w"> </span>save<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>dokku@dokku.me<span class="w"> </span>git:load-image<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="s2">"Camila"</span><span class="w"> </span><span class="s2">"camila@example.com"</span>
 </code></pre></div>
-<p>Finally, certain images may require a custom build context in order for <code>ONBUILD ADD</code> and <code>ONBUILD COPY</code> statements to succeed. A custom build context can be specified via the <code>--build-dir</code> flag. All files in the specified <code>build-dir</code> will be copied into the repository for use within the <code>docker build</code> process. The build context <em>must</em> be specified on each deploy, and is not otherwise persisted between builds.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>docker<span class="w"> </span>image<span class="w"> </span>save<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>dokku@dokku.me<span class="w"> </span>git:load-image<span class="w"> </span>--build-dir<span class="w"> </span>path/to/build<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="s2">"Camila"</span><span class="w"> </span><span class="s2">"camila@example.com"</span>
+<p>Finally, certain images may require a custom build context in order for <code>ONBUILD ADD</code> and <code>ONBUILD COPY</code> statements to succeed. A custom build context can be specified via the <code>--build-dir</code> flag. All files in the specified <code>build-dir</code> will be copied into the repository for use within the <code>docker build</code> process. The build context <em>must</em> be specified on each deploy, and is not otherwise persisted between builds. See <a href="#specifying-a-build-directory">specifying a build directory</a> for the directories that may be used.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>docker<span class="w"> </span>image<span class="w"> </span>save<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>dokku@dokku.me<span class="w"> </span>git:load-image<span class="w"> </span>--build-dir<span class="w"> </span>/var/lib/dokku/data/git/node-js-app/build-dir<span class="w"> </span>node-js-app<span class="w"> </span>my-registry/node-js-getting-started:latest<span class="w"> </span><span class="s2">"Camila"</span><span class="w"> </span><span class="s2">"camila@example.com"</span>
 </code></pre></div>
 <p>See the <a href="../../builders/dockerfiles/">dockerfile documentation</a> to learn about the different ways to configure Dockerfile-based deploys.</p>
+<h2 id="specifying-a-build-directory">Specifying a build directory<a class="headerlink" href="#specifying-a-build-directory" title="Permanent link">&para;</a></h2>
+<p>The directory passed to the <code>--build-dir</code> flag of <code>git:from-image</code> and <code>git:load-image</code> must exist on the Dokku host, and must be within one of the following locations:</p>
+<ul>
+<li>The app's own build directory, <code>/var/lib/dokku/data/git/$APP/build-dir</code>. This directory is created for every app, and is moved or copied along with the app when it is renamed or cloned.</li>
+<li>A path listed in the global <code>build-dir-allowed-paths</code> git property, as a comma-separated list of absolute paths.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>--global<span class="w"> </span>build-dir-allowed-paths<span class="w"> </span>/srv/build-contexts,/opt/ci/contexts
+</code></pre></div>
+<p>Paths are compared after resolving symlinks. Directories within the Dokku home directory or within <code>/var/lib/dokku</code> are never accepted, with the exception of the app's own build directory.</p>
 
 
 

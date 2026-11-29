@@ -5694,6 +5694,7 @@
 </ul>
 <h3 id="specifying-an-image-repository-name">Specifying an image repository name<a class="headerlink" href="#specifying-an-image-repository-name" title="Permanent link">&para;</a></h3>
 <p>By default, Dokku uses the value <code>dokku/$APP_NAME</code> as the image repository that is pushed and deployed. For certain registries, the <code>dokku</code> namespace may not be available to your user. In these cases, the value can be set by changing the value of the <code>image-repo</code> property via the <code>registry:set</code> command.</p>
+<p>Each app must use its own image repository. An <code>image-repo</code> - whether set directly or rendered from an <code>image-repo-template</code> - that matches the <code>dokku/$APP_NAME</code> repository of another app, or the image repository another app pushes to on the same registry server, is rejected by <code>registry:set</code>, and fails the next build of the app.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>node-js-app<span class="w"> </span>image-repo<span class="w"> </span>my-awesome-prefix/node-js-app
 </code></pre></div>
 <p>Setting the property value to an empty string will reset the value to the system default. Resetting the value has to be done per-app.</p>

@@ -5793,6 +5793,13 @@
 <td>Maximum total size of an uploaded archive deploy</td>
 </tr>
 <tr>
+<td><code>build-dir-allowed-paths</code></td>
+<td>global</td>
+<td>none</td>
+<td><code>--git-global-build-dir-allowed-paths</code></td>
+<td>Comma-separated absolute paths that <code>git:from-image</code> and <code>git:load-image</code> accept as a <code>--build-dir</code>, in addition to each app's own build directory</td>
+</tr>
+<tr>
 <td><code>deploy-branch</code></td>
 <td>app + global</td>
 <td><code>master</code></td>
@@ -5813,13 +5820,6 @@
 <td><code>--git-rev-env-var</code></td>
 <td>Environment variable name receiving the deployed commit SHA; empty disables injection</td>
 </tr>
-<tr>
-<td><code>source-image</code></td>
-<td>app + global</td>
-<td>none</td>
-<td><code>--git-source-image</code></td>
-<td>Docker image to clone application source from when deploying from an image</td>
-</tr>
 </tbody>
 </table>
 <h3 id="read-only-flags">Read-only flags<a class="headerlink" href="#read-only-flags" title="Permanent link">&para;</a></h3>
@@ -5839,6 +5839,10 @@
 <tr>
 <td><code>--git-last-updated-at</code></td>
 <td>UNIX timestamp of the last write to the deploy branch ref</td>
+</tr>
+<tr>
+<td><code>--git-source-image</code></td>
+<td>Docker image the app was last deployed from via <code>git:from-image</code> or <code>git:load-image</code></td>
 </tr>
 </tbody>
 </table>
