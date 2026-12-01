@@ -5378,13 +5378,14 @@ See also the list of <a href="../../community/plugins/">community-provided plugi
 <p>Any Unix user account which belongs to the <code>sudo</code> Unix group can run Dokku.  However, you may want to give them Dokku access but not full sudo privileges.</p>
 <p>To allow other Unix user accounts to be able to run Dokku commands, without giving them full sudo access, modify your sudoers configuration.</p>
 <p>Use <code>visudo /etc/sudoers.d/dokku-users</code>, or <code>visudo /etc/sudoers</code> to add the following line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>%dokku ALL=(ALL:ALL) NOPASSWD:SETENV: /usr/bin/dokku
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>%dokku ALL=(dokku) NOPASSWD:SETENV: /usr/bin/dokku
 </code></pre></div>
-<p>The <code>SETENV:</code> tag is required. When a user other than <code>dokku</code> runs the <code>dokku</code> binary, it re-executes
-itself as the <code>dokku</code> user and names the environment variables that have to survive that step via
-<code>sudo --preserve-env=</code>. Without <code>SETENV:</code> those variables are filtered out, and global flags such as
-<code>--quiet</code>, <code>--trace</code> and <code>--force</code> stop taking effect. See
-<a href="../../configuration/environment-variables/#forwarding-environment-variables">Forwarding environment variables</a>.</p>
+<p>This rule only allows running the <code>dokku</code> binary as the <code>dokku</code> user. When a user other than <code>dokku</code> runs the <code>dokku</code> binary, it re-executes itself as the <code>dokku</code> user and names the environment variables that have to survive that step via <code>sudo --preserve-env=</code>. The <code>SETENV:</code> tag is required. Without it those variables are filtered out, and global flags such as <code>--quiet</code>, <code>--trace</code> and <code>--force</code> stop taking effect. See <a href="../../configuration/environment-variables/#forwarding-environment-variables">Forwarding environment variables</a>.</p>
+<p>Commands that must run as root, such as <code>plugin:install</code>, <code>ssh-keys:add</code> and <code>ssh-keys:remove</code>, are not covered by this rule and still require full sudo access.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Do not combine <code>SETENV:</code> with a <code>(ALL)</code> or <code>(ALL:ALL)</code> run-as list. That lets members of the group run the <code>dokku</code> binary as root with environment variables of their choosing, such as <code>BASH_ENV</code>, which gives them full root access.</p>
+</div>
 
 
 
