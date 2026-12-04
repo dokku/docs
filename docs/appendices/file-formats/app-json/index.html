@@ -5645,7 +5645,7 @@ While the <code>app.json</code> format used by Dokku is based on the one <a href
 <li><code>uptime</code>: (int, optional)</li>
 <li><code>wait</code>: (int, optional)</li>
 <li><code>warn</code>: (boolean, optional)</li>
-<li><code>onFailure</code>: (object, optional)</li>
+<li><code>onFailure</code>: (object, optional) Actions to take after a healthcheck fails. <code>command</code> (list of strings) runs on the Dokku host as the <code>dokku</code> user, and <code>url</code> (string) is sent a POST request from the Dokku host.</li>
 </ul>
 <h2 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>

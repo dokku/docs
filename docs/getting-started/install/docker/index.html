@@ -5333,7 +5333,7 @@
 <li>Container HTTPS port 443 is exposed on the host as 8443.</li>
 <li>Data within the container is stored on the host within the <code>/var/lib/dokku</code> directory.</li>
 <li>Image build cache is set to the data dir + <code>/home/dokku</code>.</li>
-<li>The docker socket is mounted into container.</li>
+<li>The docker socket is mounted into container. On boot, the <code>dokku</code> user is added to the group that owns the mounted socket so that healthchecks can reach Docker. When the socket is owned by group <code>0</code> (for example on Docker Desktop), a warning is logged and healthchecks fail until the socket is group-owned by a non-root group on the host.</li>
 <li><code>DOKKU_HOST_ROOT</code> and <code>DOKKU_LIB_HOST_ROOT</code> tell Dokku how the host Docker daemon sees those same trees when creating bind mounts (app repos and plugin data such as named storage).</li>
 <li><code>coredns-docker</code> (a CoreDNS plugin that serves DNS records for sibling Docker containers) is installed transitively via the dokku deb's <code>Depends:</code>, runs under runit on <code>127.0.0.1:1053</code> inside the container, and is what the <code>nginx-vhosts</code> <code>dns-resolver</code> property can point at to enable <code>&lt;app&gt;.&lt;process-type&gt;.docker</code> upstream resolution - see the <a href="../../../networking/proxies/nginx/#upstream-resolution-via-coredns-docker">nginx proxy doc</a> for the operator-facing behavior.</li>
 </ul>
