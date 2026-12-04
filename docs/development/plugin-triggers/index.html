@@ -12324,7 +12324,7 @@ between minor releases until the 1.0 release.</p>
 <ul>
 <li>Description: Allows scheduling retiring a local container and any related images</li>
 <li>Invoked by: <code>internally</code></li>
-<li>Arguments: <code>$APP $CONTAINER_ID</code></li>
+<li>Arguments: <code>$APP $CONTAINER_ID [$WAIT]</code>, where <code>$WAIT</code> is a whole number of seconds (default: <code>60</code>)</li>
 <li>Example:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-178-1" name="__codelineno-178-1" href="#__codelineno-178-1"></a><span class="ch">#!/usr/bin/env bash</span>
@@ -12332,8 +12332,9 @@ between minor releases until the 1.0 release.</p>
 <a id="__codelineno-178-3" name="__codelineno-178-3" href="#__codelineno-178-3"></a><span class="nb">set</span><span class="w"> </span>-eo<span class="w"> </span>pipefail<span class="p">;</span><span class="w"> </span><span class="o">[[</span><span class="w"> </span><span class="nv">$DOKKU_TRACE</span><span class="w"> </span><span class="o">]]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span>-x
 <a id="__codelineno-178-4" name="__codelineno-178-4" href="#__codelineno-178-4"></a><span class="nv">APP</span><span class="o">=</span><span class="s2">"</span><span class="nv">$1</span><span class="s2">"</span><span class="p">;</span>
 <a id="__codelineno-178-5" name="__codelineno-178-5" href="#__codelineno-178-5"></a><span class="nv">CONTAINER_ID</span><span class="o">=</span><span class="s2">"</span><span class="nv">$2</span><span class="s2">"</span><span class="p">;</span>
-<a id="__codelineno-178-6" name="__codelineno-178-6" href="#__codelineno-178-6"></a>
-<a id="__codelineno-178-7" name="__codelineno-178-7" href="#__codelineno-178-7"></a><span class="c1"># TODO</span>
+<a id="__codelineno-178-6" name="__codelineno-178-6" href="#__codelineno-178-6"></a><span class="nv">WAIT</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">3</span><span class="k">:-</span><span class="nv">60</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span>
+<a id="__codelineno-178-7" name="__codelineno-178-7" href="#__codelineno-178-7"></a>
+<a id="__codelineno-178-8" name="__codelineno-178-8" href="#__codelineno-178-8"></a><span class="c1"># TODO</span>
 </code></pre></div>
 <h3 id="scheduler-retire"><code>scheduler-retire</code><a class="headerlink" href="#scheduler-retire" title="Permanent link">&para;</a></h3>
 <div class="admonition warning">

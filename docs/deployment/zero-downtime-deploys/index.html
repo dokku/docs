@@ -5443,7 +5443,7 @@ checks will fail. To avoid this:</p>
 <p>The <code>wait-to-retire</code> value controls the grace period and is useful for ensuring completion of long-running HTTP connections.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>dokku<span class="w"> </span>checks:set<span class="w"> </span>node-js-app<span class="w"> </span>wait-to-retire<span class="w"> </span><span class="m">30</span>
 </code></pre></div>
-<p>Defaults to <code>60</code>.</p>
+<p>The value must be a whole number of seconds. Defaults to <code>60</code>.</p>
 <h2 id="setting-stop-grace-period">Setting stop grace period<a class="headerlink" href="#setting-stop-grace-period" title="Permanent link">&para;</a></h2>
 <p>You can set the <code>stop-timeout-seconds</code> property on the <code>ps</code> plugin to change this value (default: <code>30</code>). See the <a href="../../processes/process-management/#changing-process-management-settings">process management documentation</a> for more information.</p>
 <h2 id="configuring-check-settings">Configuring check settings<a class="headerlink" href="#configuring-check-settings" title="Permanent link">&para;</a></h2>
@@ -5713,7 +5713,7 @@ checks will fail. To avoid this:</p>
 <td>app + global</td>
 <td><code>60</code></td>
 <td><code>--checks-wait-to-retire</code>, <code>--checks-global-wait-to-retire</code>, <code>--checks-computed-wait-to-retire</code></td>
-<td>Seconds to wait between deploying the new container and stopping the old one</td>
+<td>Whole number of seconds to wait between deploying the new container and stopping the old one</td>
 </tr>
 </tbody>
 </table>
