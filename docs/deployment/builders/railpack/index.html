@@ -5415,7 +5415,7 @@
 <p>Sometimes it may be desirable to set a different path for a given app, e.g. when deploying from a monorepo. This can be done via the <code>railpackjson-path</code> property:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>builder-railpack:set<span class="w"> </span>node-js-app<span class="w"> </span>railpackjson-path<span class="w"> </span>.dokku/railpack.json
 </code></pre></div>
-<p>The value is the path to the desired file <em>relative</em> to the base search directory, and will never be treated as absolute paths in any context. If that file does not exist within the repository, the build will fail.</p>
+<p>The value is the path to the desired file <em>relative</em> to the base search directory, and will never be treated as absolute paths in any context. Absolute values and values that point outside of the repository are rejected. If that file does not exist within the repository, the build will fail.</p>
 <p>The default value may be set by passing an empty value for the option:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>builder-railpack:set<span class="w"> </span>node-js-app<span class="w"> </span>railpackjson-path
 </code></pre></div>

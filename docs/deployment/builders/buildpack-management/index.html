@@ -5457,6 +5457,7 @@
 <p>To add a custom buildpack, use the <code>buildpacks:add</code> command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>buildpacks:add<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/heroku-buildpack-nodejs.git
 </code></pre></div>
+<p>Buildpack urls may only contain letters, numbers, and the characters <code>.</code>, <code>_</code>, <code>~</code>, <code>?</code>, <code>#</code>, <code>@</code>, <code>+</code>, <code>,</code>, <code>=</code>, <code>%</code>, <code>:</code>, <code>/</code> and <code>-</code>. A deploy fails if the app has an invalid buildpack.</p>
 <p>When no buildpacks are currently specified, the specified buildpack will be the only one executed for detection and compilation.</p>
 <p>Multiple buildpacks may be specified by using the <code>buildpacks:add</code> command multiple times.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>buildpacks:add<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/heroku-buildpack-ruby.git

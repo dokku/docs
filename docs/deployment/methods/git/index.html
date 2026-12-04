@@ -2721,6 +2721,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#using-symlinks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using symlinks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#initializing-an-app-repository-from-a-remote-repository" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5328,6 +5339,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#using-symlinks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using symlinks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#initializing-an-app-repository-from-a-remote-repository" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5584,6 +5606,8 @@
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>node-js-app<span class="w"> </span>keep-git-dir<span class="w"> </span><span class="s2">""</span>
 </code></pre></div>
 <p>Please keep in mind that setting <code>keep-git-dir</code> to <code>true</code> may result in unstaged changes shown within the built container due to the build process generating application changes within the built app directory.</p>
+<h3 id="using-symlinks">Using symlinks<a class="headerlink" href="#using-symlinks" title="Permanent link">&para;</a></h3>
+<p>Symlinks committed to a repository or any of its submodules must point to a path within the repository. Deploys of a repository with any other symlink are rejected, including rebuilds of an existing app. If the app requires a symlink to a path that only exists within the container, create the symlink while building the image instead.</p>
 <h3 id="initializing-an-app-repository-from-a-remote-repository">Initializing an app repository from a remote repository<a class="headerlink" href="#initializing-an-app-repository-from-a-remote-repository" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
 <p class="admonition-title">New</p>
