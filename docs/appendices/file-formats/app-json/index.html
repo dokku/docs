@@ -5556,7 +5556,7 @@ While the <code>app.json</code> format used by Dokku is based on the one <a href
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="p">}</span>
 </code></pre></div>
-<p>(object, optional) A key-value object for process type configuration. Keys are the names of the process types. The values are an object containing one or more of the following properties:</p>
+<p>(object, optional) A key-value object for process type configuration. Keys are the names of the process types. A process type with a <code>quantity</code> may contain at most 63 characters, and only letters, numbers, dashes, and underscores. The values are an object containing one or more of the following properties:</p>
 <ul>
 <li><code>autoscaling</code> (map of string to object, optional) autoscaling rules. See the autoscaling section for more details</li>
 <li><code>max_parallel</code>: (int, optional) number of instances to deploy in parallel at a given time</li>

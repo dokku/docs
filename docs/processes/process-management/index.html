@@ -5981,7 +5981,7 @@
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Each argument must name a process type, and process counts must be zero or greater. Scaling a process type to <code>0</code> stops all of its containers, while a negative count is rejected.</p>
+<p>Each argument must name a process type, and process counts must be zero or greater. Process types may contain at most 63 characters, and only letters, numbers, dashes, and underscores. Scaling a process type to <code>0</code> stops all of its containers, while a negative count is rejected.</p>
 </div>
 <p>If desired, the corresponding deploy will be skipped by using the <code>--skip-deploy</code> flag:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>dokku<span class="w"> </span>ps:scale<span class="w"> </span>--skip-deploy<span class="w"> </span>node-js-app<span class="w"> </span><span class="nv">web</span><span class="o">=</span><span class="m">1</span>
