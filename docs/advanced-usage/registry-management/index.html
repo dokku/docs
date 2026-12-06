@@ -5650,7 +5650,7 @@
 <p>To specify a remote server registry for pushes, set the <code>server</code> property via the <code>registry:set</code> command. The default value for this property is empty string. Setting the value to <code>docker.io</code> or <code>hub.docker.com</code> will result in the computed value being empty string (as that is the default, implicit registry), while any non-zero length value will have a <code>/</code> appended to it if there is not one already.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>node-js-app<span class="w"> </span>server<span class="w"> </span>docker.io
 </code></pre></div>
-<p>This property can be set for a single app or globally via the <code>--global</code> flag. When set globally, the app-specific value will always overide the global value. The default global value for this property is empty string.</p>
+<p>This property can be set for a single app or globally via the <code>--global</code> flag. When set globally, the app-specific value will always override the global value. The default global value for this property is empty string.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>--global<span class="w"> </span>server<span class="w"> </span>docker.io
 </code></pre></div>
 <p>Setting the property value to an empty string will reset the value to the system default. Resetting the value can be done per app or globally.</p>
@@ -5721,7 +5721,7 @@
 <p>To push the image on release, set the <code>push-on-release</code> property to <code>true</code> via the <code>registry:set</code> command. The default value for this property is <code>false</code>. Setting the property to <code>true</code> will result in the image being tagged with an ID that is incremented with every release. This tag will be what is used for running app code.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>node-js-app<span class="w"> </span>push-on-release<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-<p>This property can be set for a single app or globally via the <code>--global</code> flag. When set globally, the app-specific value will always overide the global value. The default global value for this property is <code>false</code>.</p>
+<p>This property can be set for a single app or globally via the <code>--global</code> flag. When set globally, the app-specific value will always override the global value. The default global value for this property is <code>false</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>--global<span class="w"> </span>push-on-release<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 <p>Setting the property value to an empty string will reset the value to the system default. Resetting the value can be done per app or globally.</p>
@@ -5742,7 +5742,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># single tag</span>
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>node-js-app<span class="w"> </span>push-extra-tags<span class="w"> </span>foo
 </code></pre></div>
-<p>This property can be set for a single app or globally via the <code>--global</code> flag. When set globally, the app-specific value will always overide the global value. The default global value for this property is <code>false</code>.</p>
+<p>This property can be set for a single app or globally via the <code>--global</code> flag. When set globally, the app-specific value will always override the global value. The default global value for this property is <code>false</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>registry:set<span class="w"> </span>--global<span class="w"> </span>push-extra-tags<span class="w"> </span>foo,bar
 </code></pre></div>
 <p>Setting the property value to an empty string will reset the value to the system default. Resetting the value can be done per app or globally.</p>
