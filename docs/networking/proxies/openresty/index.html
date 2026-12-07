@@ -5894,6 +5894,7 @@
 <li><code>openresty/http-location-includes/</code>: Injected in the <code>location</code> block that proxies to the app in the app's respective <code>server</code> block.</li>
 </ul>
 <p>Custom snippets filenames may only include alphanumeric, underscore, and dot characters. For security reasons, filenames that contain other characters will be ignored.</p>
+<p>For apps deployed from an image via <code>git:from-image</code> or <code>git:load-image</code>, the folders are read from the image's <code>WORKDIR</code>. Either folder must not be a symlink in the image, or the deploy will fail.</p>
 <h3 id="domain-redirects">Domain redirects<a class="headerlink" href="#domain-redirects" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
 <p class="admonition-title">New</p>

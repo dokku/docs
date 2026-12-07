@@ -7529,6 +7529,7 @@ Users with older installations will need to manually install Keda.</p>
 </code></pre></div>
 <p>When using Kustomize with Dokku, all Kustomize-files <em>must</em> be placed in the <code>config/kustomize</code> folder, with a <code>kustomization.yaml</code> file being the entrypoint to Kustomize. Dokku will render the helm chart to a <code>rendered.yaml</code> file, and then execute Kustomize with the <code>config/kustomize</code> folder as the context.</p>
 <p>The folder can be changed with the <code>kustomize-root-path</code> property. The value must be a relative path within the app's source, and cannot be an absolute path or contain <code>..</code>.</p>
+<p>For apps deployed from an image via <code>git:from-image</code> or <code>git:load-image</code>, the folder and its subfolders are read from the image's <code>WORKDIR</code>. The folder must not be a symlink in the image, or the deploy will fail. Symlinks within the folder that point outside of it are removed.</p>
 <h4 id="kustomize-output-rules">Kustomize output rules<a class="headerlink" href="#kustomize-output-rules" title="Permanent link">&para;</a></h4>
 <p>Dokku checks the Kustomize output before it is applied. Resources Dokku rendered may be patched, with the following limits:</p>
 <ul>
