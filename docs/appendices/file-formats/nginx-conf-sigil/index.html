@@ -4831,6 +4831,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#paths-in-app-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths in app templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#custom-nginx-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5223,6 +5234,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#paths-in-app-templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Paths in app templates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#custom-nginx-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5375,6 +5397,16 @@
 </ul>
 <p>Pre-validation is skipped when the proxy type is not <code>nginx</code> or when <code>disable-custom-config</code> is set to <code>true</code> for the app.</p>
 <p>The wrapper declares the same <code>user</code> directive as the host's main nginx config, exposed to the wrapper template as <code>$.NGINX_USER</code>. This matters because <code>nginx -t</code> runs as <code>root</code> and chowns every directory the config registers - in particular any <code>proxy_cache_path</code> - to whichever user the config resolves to, whether or not that directory already exists. Without a matching <code>user</code>, validating a template that declares a <code>proxy_cache_path</code> would hand the running server's live cache directory to nginx's compile-time default user for the length of the build, and every request served from or stored in that cache would fail with a permission error until the deploy's own nginx reload restored the ownership.</p>
+<h3 id="paths-in-app-templates">Paths in app templates<a class="headerlink" href="#paths-in-app-templates" title="Permanent link">&para;</a></h3>
+<p>Before <code>nginx -t</code> runs, and again each time the app's nginx config is built, Dokku checks the paths used by the rendered config of an app-supplied <code>nginx.conf.sigil</code>. If the rendered config cannot be parsed or uses a path that is not allowed, Dokku prints a message naming the directive and path, followed by the rendered config, and the deploy fails with <code>Custom nginx.conf.sigil failed validation</code>. The rules cover files and directories that the nginx master process opens when it loads the config:</p>
+<ul>
+<li><code>include</code> may only include files from the nginx config directory (<code>/etc/nginx</code>, or <code>/usr/local/openresty/nginx/conf</code> when OpenResty is in use) and the app's <code>nginx.conf.d</code> directory (<code>/home/dokku/&lt;app&gt;/nginx.conf.d</code>), after following symlinks. The files must be readable by the <code>dokku</code> user, and their contents are checked with the same rules. Relative paths are resolved from the nginx config directory, and patterns with wildcards are allowed.</li>
+<li>Files loaded when the config is loaded, such as those used by <code>ssl_certificate</code>, <code>ssl_certificate_key</code>, <code>ssl_dhparam</code>, <code>ssl_trusted_certificate</code>, <code>ssl_client_certificate</code>, <code>ssl_crl</code>, <code>ssl_password_file</code>, <code>ssl_stapling_file</code>, <code>ssl_session_ticket_key</code>, their <code>proxy_</code>, <code>grpc_</code> and <code>uwsgi_</code> variants, <code>js_import</code>, <code>js_path</code>, <code>js_include</code>, <code>xslt_stylesheet</code>, <code>geoip_country</code>, <code>geoip_city</code>, <code>geoip_org</code> and <code>geoip2</code>, must be readable by the <code>dokku</code> user. Values that contain variables or start with <code>data:</code> are not checked, and <code>engine:</code> keys are not allowed.</li>
+<li><code>access_log</code> and <code>error_log</code> may write to the nginx log directory (<code>/var/log/nginx</code>, or <code>/var/log/openresty</code>), to the app's configured <code>access-log-path</code> and <code>error-log-path</code>, or to <code>off</code>, <code>stderr</code>, <code>syslog:</code>, <code>memory:</code>, <code>/dev/null</code>, <code>/dev/stdout</code> and <code>/dev/stderr</code>.</li>
+<li><code>proxy_cache_path</code>, <code>fastcgi_cache_path</code>, <code>uwsgi_cache_path</code>, <code>scgi_cache_path</code>, <code>client_body_temp_path</code>, <code>proxy_temp_path</code>, <code>fastcgi_temp_path</code>, <code>uwsgi_temp_path</code> and <code>scgi_temp_path</code> must point to a directory inside <code>/var/cache/nginx</code> or <code>/var/lib/nginx</code> (and <code>/var/cache/openresty</code> or <code>/var/lib/openresty</code> when OpenResty is in use).</li>
+<li><code>load_module</code>, <code>ssl_engine</code>, the <code>perl</code> directives and the <code>init_by_lua</code> directives are not allowed.</li>
+</ul>
+<p>Paths that nginx worker processes open while serving requests, such as <code>root</code>, <code>alias</code>, <code>auth_basic_user_file</code> and Lua files other than <code>init_by_lua_file</code>, are not checked. The default template and templates supplied by a plugin through the <a href="../../../development/plugin-triggers/#nginx-app-template-source"><code>nginx-app-template-source</code></a> trigger are not checked. A config that was built before these checks existed is checked the next time it is built, for example during a deploy or a <code>dokku proxy:build-config</code> run.</p>
 <h3 id="custom-nginx-modules">Custom nginx modules<a class="headerlink" href="#custom-nginx-modules" title="Permanent link">&para;</a></h3>
 <p>Pre-validation runs <code>nginx -t</code> against a minimal wrapper config that does <em>not</em> include the top-level <code>load_module</code> directives from the global <code>/etc/nginx/nginx.conf</code>. A <code>nginx.conf.sigil</code> that uses a directive provided by a dynamically loaded module - such as <code>image_filter</code>, provided by the <a href="https://nginx.org/en/docs/http/ngx_http_image_filter_module.html">ngx_http_image_filter_module</a> - therefore fails pre-validation with an <code>unknown directive</code> error, even though <code>nginx -t</code> succeeds against the real server config where the module is loaded.</p>
 <p>The <code>load_module</code> directive cannot be added to the app's <code>nginx.conf.sigil</code> to work around this, as that file is included inside the <code>http { }</code> block while <code>load_module</code> is only valid in nginx's top-level main context.</p>

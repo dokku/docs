@@ -5225,6 +5225,7 @@
 </li>
 <li>Files used by a <code>nginx.conf.sigil</code> must be in a <a href="../file-formats/nginx-conf-sigil/#including-files"><code>nginx.conf.sigil.d</code> folder</a> next to it, and may not be symlinks.</li>
 <li>Files used by a <code>CHECKS</code> file must be in the app's source code, and may not be symlinks.</li>
+<li>Kustomizations used by apps on the <code>k3s</code> scheduler may only use files within the app's kustomize folder. Remote bases, such as git repositories or <code>github.com/...</code> paths listed in <code>resources</code>, <code>bases</code> or <code>components</code>, and <code>http</code> or <code>https</code> urls used as file paths, fail the next deploy or <code>scheduler-k3s:preview</code>. Copy the files of any remote base into the app's kustomize folder and reference them by their relative path. See the <a href="../../deployment/schedulers/k3s/#integrating-kustomize">k3s documentation</a> for details.</li>
 <li>A failing <code>post-extract</code> plugin trigger now fails the deploy. This includes an invalid buildpack in the <code>.buildpacks</code> or <code>app.json</code> file, which previously resulted in an error message without stopping the deploy.</li>
 <li>The <code>copy_dir_from_image</code> helper function in <code>common/functions</code> is deprecated in favor of <code>copy_tree_from_image</code>. It now logs a deprecation warning and calls <code>copy_tree_from_image</code>. The <code>copy-dir-from-image</code> subcommand of the <code>common</code> binary has been removed.</li>
 </ul>
