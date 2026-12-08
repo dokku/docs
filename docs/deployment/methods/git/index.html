@@ -2721,6 +2721,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#verifying-pushed-objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verifying pushed objects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#using-symlinks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5339,6 +5350,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#verifying-pushed-objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verifying pushed objects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#using-symlinks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5606,6 +5628,24 @@
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>node-js-app<span class="w"> </span>keep-git-dir<span class="w"> </span><span class="s2">""</span>
 </code></pre></div>
 <p>Please keep in mind that setting <code>keep-git-dir</code> to <code>true</code> may result in unstaged changes shown within the built container due to the build process generating application changes within the built app directory.</p>
+<p>When <code>keep-git-dir</code> is <code>true</code>, the build directory is extracted from a <code>git archive</code> of the pushed revision with the same entry validation used for <a href="../archive/">archive deploys</a>, except that the <code>archive-max-files</code> and <code>archive-max-size</code> limits do not apply. Revisions that contain entries beneath a symlink, or a symlink that shares its name with another entry, are rejected.</p>
+<h3 id="verifying-pushed-objects">Verifying pushed objects<a class="headerlink" href="#verifying-pushed-objects" title="Permanent link">&para;</a></h3>
+<p>By default, Dokku sets <code>transfer.fsckObjects</code> on each app repository, so git checks every object received by <code>git push</code>, fetched by <code>git:sync</code>, or cloned by <code>git:sync</code> for a new app, and rejects malformed objects such as trees with duplicate entries. The setting is written to the app repository right before each transfer, and can be changed per app or globally with the <code>fsck-objects</code> property.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># on the Dokku host</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># skip object verification for an app</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>node-js-app<span class="w"> </span>fsck-objects<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1"># skip object verification for all apps</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>--global<span class="w"> </span>fsck-objects<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="c1"># revert to the default (verify objects)</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>node-js-app<span class="w"> </span>fsck-objects<span class="w"> </span><span class="s2">""</span>
+</code></pre></div>
+<p>Older repositories sometimes contain objects with problems that git otherwise tolerates, such as zero-padded file modes. Rather than disabling verification entirely, a single check can be ignored for an app by setting <code>receive.fsck.&lt;msg-id&gt;</code> (for pushes) or <code>fetch.fsck.&lt;msg-id&gt;</code> (for <code>git:sync</code>) in the app repository's git config.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># on the Dokku host</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sudo<span class="w"> </span>-u<span class="w"> </span>dokku<span class="w"> </span>git<span class="w"> </span>config<span class="w"> </span>--file<span class="w"> </span>/home/dokku/node-js-app/config<span class="w"> </span>receive.fsck.zeroPaddedFilemode<span class="w"> </span>ignore
+</code></pre></div>
 <h3 id="using-symlinks">Using symlinks<a class="headerlink" href="#using-symlinks" title="Permanent link">&para;</a></h3>
 <p>Symlinks committed to a repository or any of its submodules must point to a path within the repository. Deploys of a repository with any other symlink are rejected, including rebuilds of an existing app. If the app requires a symlink to a path that only exists within the container, create the symlink while building the image instead.</p>
 <h3 id="initializing-an-app-repository-from-a-remote-repository">Initializing an app repository from a remote repository<a class="headerlink" href="#initializing-an-app-repository-from-a-remote-repository" title="Permanent link">&para;</a></h3>
@@ -5618,27 +5658,27 @@
 <p class="admonition-title">Info</p>
 <p>The application must exist before the repository can be initialized</p>
 </div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git
 </code></pre></div>
 <p>The <code>git:sync</code> command optionally takes an optional third parameter containing a git reference, which may be a branch, tag, or specific commit.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># specify a branch</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span>main
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># specify a tag</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span><span class="m">1</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="c1"># specify a commit</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span>97e6c72491c7531507bfc5413903e0e00e31e1b0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># specify a branch</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span>main
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># specify a tag</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># specify a commit</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span>97e6c72491c7531507bfc5413903e0e00e31e1b0
 </code></pre></div>
 <p>The remote repository and the git reference cannot start with a <code>-</code>.</p>
 <p>By default, this command does not trigger an application build. To do so during a <code>git:sync</code>, specify the <code>--build</code> flag.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>--build<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>--build<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git
 </code></pre></div>
 <p>When running <code>git:sync</code> without a reference, it may be useful to only build when there are changes. To do so, specify the <code>--build-if-changes</code> flag.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>--build-if-changes<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>--build-if-changes<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git
 </code></pre></div>
 <p>By default, when running <code>git:sync</code> with a git branch reference, Dokku will automatically set the <code>deploy-branch</code> property to the specified branch. To skip setting the deploy branch, specify the <code>--skip-deploy-branch</code> flag.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>--skip-deploy-branch<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span>main
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>git:sync<span class="w"> </span>--skip-deploy-branch<span class="w"> </span>node-js-app<span class="w"> </span>https://github.com/heroku/node-js-getting-started.git<span class="w"> </span>main
 </code></pre></div>
 <p>The <code>git:sync</code> command holds the app's deploy lock while fetching, and will fail if a deploy is already in progress or the app has been locked via <code>apps:lock</code>. When the fetched code changes the repository or a build is triggered, the <code>source-image</code> property set by <a href="../image/">image deploys</a> is cleared. As the synced code is kept even when a build fails, the property is not restored on build failure.</p>
 <h3 id="initializing-from-private-repositories">Initializing from private repositories<a class="headerlink" href="#initializing-from-private-repositories" title="Permanent link">&para;</a></h3>
@@ -5652,16 +5692,16 @@
 <li>A configured <a href="https://www.gnu.org/software/inetutils/manual/html_node/The-_002enetrc-file.html"><code>.netrc</code></a> entry.</li>
 </ul>
 <p>Dokku provides the <code>git:auth</code> command which can be used to configure a <code>netrc</code> entry for the remote server. This command can be used to add or remove configuration for any remote server.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># add credentials for github.com</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>dokku<span class="w"> </span>git:auth<span class="w"> </span>github.com<span class="w"> </span>username<span class="w"> </span>personal-access-token
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># remove credentials for github.com</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>dokku<span class="w"> </span>git:auth<span class="w"> </span>github.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># add credentials for github.com</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>dokku<span class="w"> </span>git:auth<span class="w"> </span>github.com<span class="w"> </span>username<span class="w"> </span>personal-access-token
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># remove credentials for github.com</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>dokku<span class="w"> </span>git:auth<span class="w"> </span>github.com
 </code></pre></div>
 <p>For syncing to a private repository stored on a remote Git product such as GitHub or GitLab, Dokku's recommendation is to use a personal access token on a bot user where possible. Please see your service's documentation for information regarding the recommended best practices.</p>
 <p>The password for <code>git:auth</code> may also be provided over <code>STDIN</code> to avoid placing it on the command line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># pipe the password into git:auth</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"personal-access-token"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>dokku<span class="w"> </span>git:auth<span class="w"> </span>github.com<span class="w"> </span>username
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># pipe the password into git:auth</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"personal-access-token"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>dokku<span class="w"> </span>git:auth<span class="w"> </span>github.com<span class="w"> </span>username
 </code></pre></div>
 <h4 id="checking-the-configured-auth-state">Checking the configured auth state<a class="headerlink" href="#checking-the-configured-auth-state" title="Permanent link">&para;</a></h4>
 <div class="admonition tip">
@@ -5669,11 +5709,11 @@
 <p>Introduced in 0.38.0</p>
 </div>
 <p>The <code>git:auth-status</code> command reports whether the configured <code>netrc</code> entry matches a desired state without exposing the underlying file. This allows external tooling such as configuration management systems to perform idempotent updates without reading <code>$DOKKU_ROOT/.netrc</code> directly.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># check whether github.com is configured with the expected credentials</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>dokku<span class="w"> </span>git:auth-status<span class="w"> </span>github.com<span class="w"> </span>username<span class="w"> </span>personal-access-token
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># check whether no credentials are configured for github.com</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>dokku<span class="w"> </span>git:auth-status<span class="w"> </span>github.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># check whether github.com is configured with the expected credentials</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>dokku<span class="w"> </span>git:auth-status<span class="w"> </span>github.com<span class="w"> </span>username<span class="w"> </span>personal-access-token
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># check whether no credentials are configured for github.com</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>dokku<span class="w"> </span>git:auth-status<span class="w"> </span>github.com
 </code></pre></div>
 <p>The result is reported via the exit code:</p>
 <table>
@@ -5705,11 +5745,11 @@
 <p>The distinction between <code>1</code> and <code>2</code> allows a caller to tell a host that needs a <code>netrc</code> entry created apart from a host whose existing credentials would be replaced, without issuing a second call.</p>
 <p>When called without a username, the requested state is that no <code>netrc</code> entry exists for the host. An existing entry is therefore reported as <code>2</code>, and <code>1</code> is never returned.</p>
 <p>As with <code>git:auth</code>, the password may be provided via <code>STDIN</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"personal-access-token"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>dokku<span class="w"> </span>git:auth-status<span class="w"> </span>github.com<span class="w"> </span>username
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"personal-access-token"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>dokku<span class="w"> </span>git:auth-status<span class="w"> </span>github.com<span class="w"> </span>username
 </code></pre></div>
 <h3 id="allowing-remote-repository-hosts">Allowing remote repository hosts<a class="headerlink" href="#allowing-remote-repository-hosts" title="Permanent link">&para;</a></h3>
 <p>By default, the Dokku host may not have access to a server containing the remote repository. This can be initialized via the <code>git:allow-host</code> command.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>git:allow-host<span class="w"> </span>github.com
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>git:allow-host<span class="w"> </span>github.com
 </code></pre></div>
 <p>Note that this command is currently not idempotent and may add duplicate entries to the <code>~dokku/.ssh/known_hosts</code> file.</p>
 <h3 id="creating-a-cloning-ssh-key-pair">Creating a cloning ssh key pair<a class="headerlink" href="#creating-a-cloning-ssh-key-pair" title="Permanent link">&para;</a></h3>
@@ -5721,34 +5761,34 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>git:generate-deploy-key
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>git:generate-deploy-key
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Generating public/private ed25519 key pair.
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>Your identification has been saved in /home/dokku/.ssh/id_ed25519
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Your public key has been saved in /home/dokku/.ssh/id_ed25519.pub
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>The key fingerprint is:
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>SHA256:PvlvVfbpYvkmA87rTfLUq07e3GarRN1BcLqDSjod+p8 dokku@ubuntu
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>The key's randomart image is:
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>+--[ED25519 256]--+
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>|             ..o |
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>|              +  |
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>|             . . |
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>|            . o =|
-<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>|        So . + ++|
-<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>|       .=.o.. +..|
-<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>|       ++oo..*o. |
-<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>|        oo o%*oo=|
-<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>|         .+E=BOOo|
-<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>+----[SHA256]-----+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>Generating public/private ed25519 key pair.
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>Your identification has been saved in /home/dokku/.ssh/id_ed25519
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>Your public key has been saved in /home/dokku/.ssh/id_ed25519.pub
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>The key fingerprint is:
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>SHA256:PvlvVfbpYvkmA87rTfLUq07e3GarRN1BcLqDSjod+p8 dokku@ubuntu
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>The key's randomart image is:
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>+--[ED25519 256]--+
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>|             ..o |
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>|              +  |
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>|             . . |
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>|            . o =|
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>|        So . + ++|
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>|       .=.o.. +..|
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>|       ++oo..*o. |
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>|        oo o%*oo=|
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>|         .+E=BOOo|
+<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>+----[SHA256]-----+
 </code></pre></div>
 </div>
 </div>
 </div>
 <h3 id="verifying-the-cloning-public-key">Verifying the cloning public key<a class="headerlink" href="#verifying-the-cloning-public-key" title="Permanent link">&para;</a></h3>
 <p>In order to clone a remote repository, the remote server should have the Dokku host's public key configured. This plugin does not currently create this key, but if can be shown via the <code>git:public-key</code> command.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>git:public-key
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dokku<span class="w"> </span>git:public-key
 </code></pre></div>
 <p>If there is no key, an error message is shown that displays the command that can be run on the Dokku server to generate a new public/private ssh key pair.</p>
 <h3 id="displaying-git-reports-for-an-app">Displaying git reports for an app<a class="headerlink" href="#displaying-git-reports-for-an-app" title="Permanent link">&para;</a></h3>
@@ -5756,38 +5796,41 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>dokku<span class="w"> </span>git:report
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>git:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>=====&gt; node-js-app git information
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>       Git computed archive max files: 10000
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>       Git computed archive max size:  1073741824
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>       Git computed deploy branch:    master
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>       Git computed keep git dir:     false
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>       Git deploy branch:
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>       Git global archive max files:
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>       Git global archive max size:
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>       Git global deploy branch:
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>       Git global keep git dir:
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>       Git keep git dir:
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>       Git rev env var:               GIT_REV
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>       Git sha:                       a1b2c3d
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>       Git source image:
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>       Git last updated at:           1700000000
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>=====&gt; node-js-app git information
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>       Git computed archive max files: 10000
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>       Git computed archive max size:  1073741824
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>       Git computed deploy branch:    master
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>       Git computed fsck objects:     true
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>       Git computed keep git dir:     false
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>       Git deploy branch:
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>       Git fsck objects:
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>       Git global archive max files:
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>       Git global archive max size:
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>       Git global deploy branch:
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>       Git global fsck objects:
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>       Git global keep git dir:
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>       Git keep git dir:
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>       Git rev env var:               GIT_REV
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>       Git sha:                       a1b2c3d
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>       Git source image:
+<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>       Git last updated at:           1700000000
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>The bare per-app keys (<code>deploy-branch</code>, <code>keep-git-dir</code>) and the <code>global-&lt;prop&gt;</code> keys hold the raw per-app or global value respectively, and are empty when nothing has been set. The <code>computed-&lt;prop&gt;</code> keys hold the effective value used at deploy time, falling back to the global value (where one has been set) and then to the built-in default.</p>
+<p>The bare per-app keys (<code>deploy-branch</code>, <code>fsck-objects</code>, <code>keep-git-dir</code>) and the <code>global-&lt;prop&gt;</code> keys hold the raw per-app or global value respectively, and are empty when nothing has been set. The <code>computed-&lt;prop&gt;</code> keys hold the effective value used at deploy time, falling back to the global value (where one has been set) and then to the built-in default.</p>
 <p>You can run the command for a specific app also.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>git:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>git:report<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>You can pass flags which will output only the value of the specific information you want. For example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>dokku<span class="w"> </span>git:report<span class="w"> </span>node-js-app<span class="w"> </span>--git-deploy-branch
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>dokku<span class="w"> </span>git:report<span class="w"> </span>node-js-app<span class="w"> </span>--git-deploy-branch
 </code></pre></div>
 <p>The <code>git:report</code> command also takes a <code>--format</code> flag, with the valid options including <code>stdout</code> (default) and <code>json</code>. The <code>json</code> output format can be used for automation purposes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>git:report<span class="w"> </span>node-js-app<span class="w"> </span>--format<span class="w"> </span>json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>dokku<span class="w"> </span>git:report<span class="w"> </span>node-js-app<span class="w"> </span>--format<span class="w"> </span>json
 </code></pre></div>
 <p>The <code>--format</code> flag cannot be combined with an info flag.</p>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
@@ -5808,14 +5851,14 @@
 <td>app + global</td>
 <td>none</td>
 <td><code>--git-global-archive-max-files</code>, <code>--git-computed-archive-max-files</code></td>
-<td>Maximum number of files allowed in an uploaded archive deploy, as a whole number</td>
+<td>Maximum number of files allowed in an uploaded archive deploy, as a whole number; does not apply to the <code>keep-git-dir</code> build directory</td>
 </tr>
 <tr>
 <td><code>archive-max-size</code></td>
 <td>app + global</td>
 <td>none</td>
 <td><code>--git-global-archive-max-size</code>, <code>--git-computed-archive-max-size</code></td>
-<td>Maximum total size of an uploaded archive deploy, as a whole number of bytes</td>
+<td>Maximum total size of an uploaded archive deploy, as a whole number of bytes; does not apply to the <code>keep-git-dir</code> build directory</td>
 </tr>
 <tr>
 <td><code>build-dir-allowed-paths</code></td>
@@ -5830,6 +5873,13 @@
 <td><code>master</code></td>
 <td><code>--git-deploy-branch</code>, <code>--git-global-deploy-branch</code>, <code>--git-computed-deploy-branch</code></td>
 <td>Branch name pushed by the git remote that triggers a deploy</td>
+</tr>
+<tr>
+<td><code>fsck-objects</code></td>
+<td>app + global</td>
+<td><code>true</code></td>
+<td><code>--git-fsck-objects</code>, <code>--git-global-fsck-objects</code>, <code>--git-computed-fsck-objects</code></td>
+<td>When <code>true</code>, sets <code>transfer.fsckObjects</code> on the app repository so malformed objects are rejected on push, <code>git:sync</code> and clone</td>
 </tr>
 <tr>
 <td><code>keep-git-dir</code></td>

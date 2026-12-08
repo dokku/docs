@@ -5187,7 +5187,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-sSL<span class="w"> </span>https://github.com/dokku/smoke-test-app/releases/download/2.0.0/smoke-test-app.tar<span class="w"> </span><span class="p">|</span><span class="w"> </span>dokku<span class="w"> </span>git:from-archive<span class="w"> </span>node-js-app<span class="w">  </span>--
 </code></pre></div>
 <h2 id="archive-safety">Archive Safety<a class="headerlink" href="#archive-safety" title="Permanent link">&para;</a></h2>
-<p>Archive contents are validated before extraction to prevent path traversal and symlink escape attacks. Archives containing absolute paths, parent directory traversal entries (<code>..</code>), or symlinks pointing outside the extraction directory are rejected.</p>
+<p>Archive contents are validated before extraction to prevent path traversal and symlink escape attacks. Archives containing absolute paths, parent directory traversal entries (<code>..</code>), symlinks pointing outside the extraction directory, or entries written beneath a symlink in the same archive are rejected.</p>
 <p>Any <code>.git</code> directories or files in the archive, including those in nested directories, are removed before the archive contents are committed to the app repository. The app repository only contains the files from the archive, and keeps its own history.</p>
 <p>The following limits can be configured via global git properties, and must be whole numbers:</p>
 <ul>
