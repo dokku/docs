@@ -5555,6 +5555,7 @@
 <p>To support this, the image an app is running is tagged as <code>dokku/&lt;app&gt;:dokku-previous</code> while a build and deploy are in progress. This tag is removed once the deploy completes.</p>
 <p>The image currently tagged as the app's <code>latest</code> image is never removed by <code>ps:retire</code>. This allows an app whose first deploy failed to be started once the cause of the failure has been corrected without requiring a rebuild.</p>
 <p>When the <code>registry</code> plugin's <code>push-on-release</code> property is enabled, the incremented image tag is kept after a failed deploy, and restarting the app will deploy that tag.</p>
+<p>Before any container is started, the command for each process type is looked up in the app's <code>Procfile</code>. A process type that is not defined in the <code>Procfile</code> is skipped with a <code>Skipping &lt;process-type&gt; as it is missing from the current Procfile</code> warning. If the lookup itself fails - for example, because the app config cannot be exported - the deploy fails with the reason for the failure, and the running containers are left untouched.</p>
 <h3 id="deploying-process-types-in-parallel">Deploying Process Types in Parallel<a class="headerlink" href="#deploying-process-types-in-parallel" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
 <p class="admonition-title">New</p>

@@ -4251,6 +4251,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#procfile-command-lookups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procfile command lookups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#restarting-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6183,6 +6194,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#procfile-command-lookups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Procfile command lookups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#restarting-apps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7251,6 +7273,8 @@ The k3s plugin requires usage of a docker registry to store deployed image artif
 <p>The global default value may be set by passing an empty value for the option.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>dokku<span class="w"> </span>scheduler-k3s:set<span class="w"> </span>--global<span class="w"> </span>deploy-timeout
 </code></pre></div>
+<h3 id="procfile-command-lookups">Procfile command lookups<a class="headerlink" href="#procfile-command-lookups" title="Permanent link">&para;</a></h3>
+<p>The command for each process type is looked up in the app's <code>Procfile</code> when the deployment is generated, and <code>run</code> looks up its argument in the <code>Procfile</code> as well. If a lookup fails - for example, because the app config cannot be exported - the deploy or <code>run</code> fails with the reason for the failure instead of falling back to the image's default command or to running the argument as a command.</p>
 <h3 id="restarting-apps">Restarting apps<a class="headerlink" href="#restarting-apps" title="Permanent link">&para;</a></h3>
 <p>A <code>ps:restart</code> re-renders the app's Helm chart from its current configuration and upgrades the release, which is how configuration changes are picked up. Pods cycle because each Deployment's pod template carries an <code>app.kubernetes.io/version</code> annotation that changes on restart.</p>
 <p>A single process type may be targeted, in which case only that process type's pods are replaced. The rest of the release is still upgraded so configuration converges everywhere, but the untargeted Deployments keep their existing annotation and are left running:</p>

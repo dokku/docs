@@ -3695,6 +3695,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#extracted-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extracted files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cancelling-a-build" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5294,6 +5305,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#extracted-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extracted files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cancelling-a-build" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5416,19 +5438,24 @@
 </div>
 <p>Every deploy that flows through Dokku - whether triggered by <code>git push</code>, <code>ps:rebuild</code>, <code>ps:restart</code>, <code>config:set</code>, or <code>git:from-archive</code> / <code>git:from-image</code> / <code>git:sync</code> / <code>git:load-image</code> - is recorded as a structured build record on disk. The <code>builds</code> plugin lets operators inspect what is currently deploying, look up the result of an old deploy, and stream the captured build log without depending on <code>journalctl</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>builds:cancel &lt;app&gt;                               # Cancel a running build for an app
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>builds:info &lt;app&gt; &lt;build-id&gt; [--format json]      # Show details for a single build
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>builds:list [&lt;app&gt;] [--format json] [--kind ...] [--status ...]
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>                                                  # List builds (running across all apps, or running + history for one)
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>builds:output &lt;app&gt; [&lt;build-id&gt;|current]          # Show build output (tail for live, cat for finished)
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>builds:prune &lt;app&gt; [--all-apps]                   # Reap abandoned records and apply retention
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>builds:report [&lt;app&gt;] [&lt;flag&gt;]                    # Display a build report
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>builds:set [--global|&lt;app&gt;] &lt;key&gt; [&lt;value&gt;]       # Set or clear a builds property
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>builds:file &lt;app&gt; &lt;build-id&gt;|current|deployed &lt;name&gt;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                                                  # Show the contents of an extracted file
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>builds:files &lt;app&gt; [&lt;build-id&gt;|current|deployed] [--format json]
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>                                                  # List the files extracted for a build or currently deployed
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>builds:info &lt;app&gt; &lt;build-id&gt; [--format json]      # Show details for a single build
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>builds:list [&lt;app&gt;] [--format json] [--kind ...] [--status ...]
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>                                                  # List builds (running across all apps, or running + history for one)
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>builds:output &lt;app&gt; [&lt;build-id&gt;|current]          # Show build output (tail for live, cat for finished)
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>builds:prune &lt;app&gt; [--all-apps]                   # Reap abandoned records and apply retention
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>builds:report [&lt;app&gt;] [&lt;flag&gt;]                    # Display a build report
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>builds:set [--global|&lt;app&gt;] &lt;key&gt; [&lt;value&gt;]       # Set or clear a builds property
 </code></pre></div>
 <h2 id="build-records">Build records<a class="headerlink" href="#build-records" title="Permanent link">&para;</a></h2>
 <p>Every build is identified by a sortable base36 ULID-style id (<code>DOKKU_BUILD_ID</code>) generated at deploy start. For each build, Dokku writes:</p>
 <ul>
 <li><code>$DOKKU_LIB_ROOT/data/builds/&lt;app&gt;/&lt;build-id&gt;.json</code> - the structured record</li>
 <li><code>$DOKKU_LIB_ROOT/data/builds/&lt;app&gt;/&lt;build-id&gt;.log</code> - the captured stdout/stderr of the deploy</li>
+<li><code>$DOKKU_LIB_ROOT/data/builds/&lt;app&gt;/&lt;build-id&gt;.files/</code> - a snapshot of the files extracted for the build, see <a href="#extracted-files">extracted files</a></li>
 </ul>
 <p>Build ids are made up of lowercase letters, digits and hyphens. The <code>builds</code> commands and build record triggers reject any other value with an <code>Invalid build id</code> error, and an inherited <code>DOKKU_BUILD_ID</code> that does not match this format is replaced with a newly generated id.</p>
 <p>Output is also tagged into syslog as <code>dokku-&lt;build-id&gt;</code> so <code>journalctl -t dokku-&lt;build-id&gt;</code> continues to work. The on-disk log file is the durable source of truth and is read for <code>builds:output</code> even when journald has rotated old entries away.</p>
@@ -5511,31 +5538,54 @@
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>dokku<span class="w"> </span>builds:output<span class="w"> </span>myapp<span class="w"> </span>current
 </code></pre></div>
 <p>If the on-disk log file is missing (for example, a build from before this plugin was installed), <code>builds:output</code> falls back to <code>journalctl -t dokku-&lt;build-id&gt;</code>.</p>
+<h2 id="extracted-files">Extracted files<a class="headerlink" href="#extracted-files" title="Permanent link">&para;</a></h2>
+<p>Deploys read a number of files extracted from the app's source code or image, such as the <code>Procfile</code>, <code>app.json</code>, <code>CHECKS</code> file, a custom <code>nginx.conf.sigil</code> and its includes, openresty includes and the k3s kustomization folder. <code>builds:files</code> lists these files and <code>builds:file</code> prints the contents of one of them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># list the files stored for the app by the last successful deploy</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>dokku<span class="w"> </span>builds:files<span class="w"> </span>myapp
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># list the files a specific build used</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>dokku<span class="w"> </span>builds:files<span class="w"> </span>myapp<span class="w"> </span>01j8c4xv7bk5w3
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># print the Procfile a specific build used</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>dokku<span class="w"> </span>builds:file<span class="w"> </span>myapp<span class="w"> </span>01j8c4xv7bk5w3<span class="w"> </span>Procfile
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="c1"># print the Procfile currently stored for the app</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>dokku<span class="w"> </span>builds:file<span class="w"> </span>myapp<span class="w"> </span>deployed<span class="w"> </span>Procfile
+</code></pre></div>
+<p>Both commands take one of the following sources:</p>
+<ul>
+<li><code>deployed</code>: the files currently stored for the app, as promoted by the last successful deploy. This is the default for <code>builds:files</code>. The nginx template and its includes are promoted when the nginx config is built.</li>
+<li><code>&lt;build-id&gt;</code>: the files a build used, as recorded in its snapshot.</li>
+<li><code>current</code>: the snapshot of the in-flight build, resolved from the app's deploy lock in the same way as <code>builds:output current</code>. Only git-based builds, including <code>ps:rebuild</code>, hold the deploy lock, so deploys triggered by commands such as <code>config:set</code>, <code>ps:start</code>, <code>ps:restart</code> and <code>ps:scale</code> cannot be resolved as <code>current</code>. Use <code>builds:list</code> to find their build id instead.</li>
+</ul>
+<p><code>builds:files</code> prints the name, plugin and size of each file, and supports <code>--format json</code>. Extracted directories are listed as one entry per file, for example <code>kustomization/kustomization.yaml</code> or <code>nginx.conf.sigil.d/extra.conf</code>. Symlinks and other files that are not regular files are skipped and never followed.</p>
+<p>The snapshot for a build is recorded after the source is extracted, so a build that fails before it is deployed can still be inspected. It is refreshed when the release and deploy phases start, and deploys that do not extract any files, such as <code>config:set</code> or <code>ps:restart</code>, record the stored files they deploy with. A <code>dokku deploy</code> run directly does not set up a build record and does not record a snapshot. Builds recorded before this feature was added have no snapshot.</p>
+<p>Snapshots are stored alongside the build record and are removed along with it by <a href="#retention">retention</a>, <code>builds:prune</code> and <code>apps:destroy</code>. They are not included in backups.</p>
 <h2 id="cancelling-a-build">Cancelling a build<a class="headerlink" href="#cancelling-a-build" title="Permanent link">&para;</a></h2>
 <p><code>builds:cancel</code> reads the active <code>.deploy.lock</code> for an app, looks up the matching build record, and sends <code>SIGQUIT</code> to the deploy's process group. The record is finalized as <code>canceled</code> (or <code>failed</code> if the process had already exited without finalizing - in that case Dokku marks the record so it doesn't sit in <code>running</code> forever).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>builds:cancel<span class="w"> </span>myapp
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>builds:cancel<span class="w"> </span>myapp
 </code></pre></div>
 <p>If the record is already finalized when cancel runs, no signal is sent and the record is left untouched.</p>
 <h2 id="retention">Retention<a class="headerlink" href="#retention" title="Permanent link">&para;</a></h2>
 <p>Build records are pruned by count, not by age. The default retention is <strong>20</strong> records per app. Live in-flight deploys are never pruned regardless of count.</p>
 <p>Set a per-app retention:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>builds:set<span class="w"> </span>myapp<span class="w"> </span>retention<span class="w"> </span><span class="m">50</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>builds:set<span class="w"> </span>myapp<span class="w"> </span>retention<span class="w"> </span><span class="m">50</span>
 </code></pre></div>
 <p>Set the global default:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>builds:set<span class="w"> </span>--global<span class="w"> </span>retention<span class="w"> </span><span class="m">10</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>builds:set<span class="w"> </span>--global<span class="w"> </span>retention<span class="w"> </span><span class="m">10</span>
 </code></pre></div>
 <p>Clear an override (falls back to the global value, then the default):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>builds:set<span class="w"> </span>myapp<span class="w"> </span>retention
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>builds:set<span class="w"> </span>myapp<span class="w"> </span>retention
 </code></pre></div>
 <h2 id="manual-pruning">Manual pruning<a class="headerlink" href="#manual-pruning" title="Permanent link">&para;</a></h2>
 <p><code>builds:prune</code> invokes the same logic that runs at the end of every deploy - it reaps abandoned records (status=running with a dead PID, finalized as <code>failed</code>) and trims the directory to the configured retention. Useful after lowering retention via <code>builds:set</code> or to clean up after a host reboot:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>builds:prune<span class="w"> </span>myapp
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>dokku<span class="w"> </span>builds:prune<span class="w"> </span>--all-apps
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>builds:prune<span class="w"> </span>myapp
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>dokku<span class="w"> </span>builds:prune<span class="w"> </span>--all-apps
 </code></pre></div>
 <h2 id="reports">Reports<a class="headerlink" href="#reports" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>builds:report
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>dokku<span class="w"> </span>builds:report<span class="w"> </span>myapp
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>dokku<span class="w"> </span>builds:report<span class="w"> </span>myapp<span class="w"> </span>--build-status
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>dokku<span class="w"> </span>builds:report
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>dokku<span class="w"> </span>builds:report<span class="w"> </span>myapp
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>dokku<span class="w"> </span>builds:report<span class="w"> </span>myapp<span class="w"> </span>--build-status
 </code></pre></div>
 <p>Available flags:</p>
 <ul>
