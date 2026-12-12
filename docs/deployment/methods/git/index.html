@@ -5590,6 +5590,7 @@
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># where `SOME_BRANCH_NAME` is the name of the branch</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>dokku<span class="w"> </span>git:set<span class="w"> </span>node-js-app<span class="w"> </span>deploy-branch<span class="w"> </span>SOME_BRANCH_NAME
 </code></pre></div>
+<p>The <code>deploy-branch</code> value must be a valid git branch name, as checked by <code>git check-ref-format</code>, and may not start with a hyphen. <code>git:set</code> refuses any other value. If an app or the global setting already holds an invalid value, pushes, <code>git:sync</code>, <code>ps:rebuild</code> and other builds from the app's repository fail until the value is changed or cleared with <code>git:set</code>.</p>
 <p>As of 0.22.1, Dokku will also respect the first pushed branch as the primary branch, and automatically set the <code>deploy-branch</code> value at that time.</p>
 <p>Pushing multiple branches can also be supported by creating a <a href="../../../development/plugin-triggers/#receive-branch">receive-branch</a> plugin trigger in a custom plugin.</p>
 <h3 id="configuring-the-git_rev-environment-variable">Configuring the <code>GIT_REV</code> environment variable<a class="headerlink" href="#configuring-the-git_rev-environment-variable" title="Permanent link">&para;</a></h3>
@@ -5872,7 +5873,7 @@
 <td>app + global</td>
 <td><code>master</code></td>
 <td><code>--git-deploy-branch</code>, <code>--git-global-deploy-branch</code>, <code>--git-computed-deploy-branch</code></td>
-<td>Branch name pushed by the git remote that triggers a deploy</td>
+<td>Branch name pushed by the git remote that triggers a deploy; must be a valid git branch name that does not start with a hyphen</td>
 </tr>
 <tr>
 <td><code>fsck-objects</code></td>

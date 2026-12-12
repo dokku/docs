@@ -6030,7 +6030,7 @@
 </code></pre></div>
 </li>
 </ol>
-<p>The <code>dns-provider-</code> prefix will be stripped and the variable name will be uppercased when passed to the Traefik container. For example, <code>dns-provider-cf_api_email</code> becomes <code>CF_API_EMAIL</code>.</p>
+<p>The <code>dns-provider-</code> prefix will be stripped and the variable name will be uppercased when passed to the Traefik container. For example, <code>dns-provider-cf_api_email</code> becomes <code>CF_API_EMAIL</code>. The part after the prefix must be an environment variable name: it may contain only letters, digits and underscores, and may not start with a digit.</p>
 <p>Each configured variable is surfaced by <code>traefik:report</code> as <code>--traefik-global-dns-provider-&lt;env_var&gt;</code>. As these values are provider credentials, they are masked as <code>*******</code> in the default report output, including the aggregate <code>dokku report</code>. The raw value is returned when the flag is requested explicitly or when the report is rendered as json:</p>
 <p><div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>dokku<span class="w"> </span>traefik:report<span class="w"> </span>--global<span class="w"> </span>--traefik-global-dns-provider-cf_api_email
 </code></pre></div>
