@@ -5421,6 +5421,7 @@
 </div>
 <p>When deploying a monorepo, it may be desirable to specify the specific build directory to use for a given app. This can be done via the <code>builder:set</code> command. The value must be a path relative to the root of the repository. If a value is specified and that directory does not exist within the repository, the build will fail.</p>
 <p>Symlinks that point to a path outside of the build directory are removed from the build, as only the build directory is used as the source code of the app.</p>
+<p>The build directory is staged in a temporary directory while the source code is rewritten, and that temporary directory is removed when the rewrite finishes, whether or not it succeeds.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>builder:set<span class="w"> </span>node-js-app<span class="w"> </span>build-dir<span class="w"> </span>app2
 </code></pre></div>
 <p>The default value may be set by passing an empty value for the option:</p>
