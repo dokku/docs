@@ -5555,7 +5555,7 @@
 </div>
 <h3 id="build-time-configuration-variables">Build-time configuration variables<a class="headerlink" href="#build-time-configuration-variables" title="Permanent link">&para;</a></h3>
 <p>For security reasons - and as per <a href="https://github.com/docker/docker/issues/13490">Docker recommendations</a> - Dockerfile-based deploys have variables available only during runtime.</p>
-<p>For users that require customization in the <code>build</code> phase, you may use build arguments via the <a href="../../../advanced-usage/docker-options/">docker-options plugin</a>. All environment variables set by the <code>config</code> plugin are automatically exported during a docker build, and thus <code>--build-arg</code> only requires setting a key without a value.</p>
+<p>For users that require customization in the <code>build</code> phase, you may use build arguments via the <a href="../../../advanced-usage/docker-options/">docker-options plugin</a>. All environment variables set by the <code>config</code> plugin are automatically exported during a docker build, and thus <code>--build-arg</code> only requires setting a key without a value. Values may be given as <code>--option value</code> or <code>--option=value</code>, flags must be given without a value, and any other option is ignored.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>docker-options:add<span class="w"> </span>node-js-app<span class="w"> </span>build<span class="w"> </span><span class="s1">'--build-arg NODE_ENV'</span>
 </code></pre></div>
 <p>Once set, the Dockerfile usage would be as follows:</p>

@@ -2443,6 +2443,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#build-time-configuration-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build-time configuration variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changing-the-projecttoml-location" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5267,6 +5278,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#build-time-configuration-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build-time configuration variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#changing-the-projecttoml-location" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5413,10 +5435,6 @@
 <li>A future release will add support for specifying buildpacks via the <code>buildpacks</code> plugin.</li>
 </ul>
 </li>
-<li>There is currently no way to specify extra arguments for <code>pack</code> cli invocations.<ul>
-<li>A future release will add support for injecting extra arguments during the build process.</li>
-</ul>
-</li>
 <li>The default process type is <code>web</code>.</li>
 <li>Build cache is stored in Docker volumes instead of on disk. As such, <code>repo:purge-cache</code> currently has no effect.<ul>
 <li>The build cache may be cleared for a single rebuild via <code>ps:rebuild --no-cache</code>. See the <a href="../../../processes/process-management/#rebuilding-without-the-build-cache">rebuilding without the build cache</a> documentation for more information.</li>
@@ -5436,6 +5454,12 @@
 <p class="admonition-title">Info</p>
 <p>Dokku will only select the <code>dockerfile</code> builder if both the <code>herokuish</code> and <code>pack</code> builders are not detected and a Dockerfile exists. See the <a href="../dockerfiles/">dockerfile builder documentation</a> for more information on how that builder functions.</p>
 </div>
+<h3 id="build-time-configuration-variables">Build-time configuration variables<a class="headerlink" href="#build-time-configuration-variables" title="Permanent link">&para;</a></h3>
+<p>All environment variables set by the <code>config</code> plugin are automatically passed to <code>pack</code> as build-time environment variables.</p>
+<p>For users that require further customization in the <code>build</code> phase, you may use build arguments via the <a href="../../../advanced-usage/docker-options/">docker-options plugin</a>. For example, an extra environment variable may be provided in the form of <code>--env KEY=VALUE</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dokku<span class="w"> </span>docker-options:add<span class="w"> </span>node-js-app<span class="w"> </span>build<span class="w"> </span><span class="s1">'--env NODE_ENV=production'</span>
+</code></pre></div>
+<p>Variables set by the <code>config</code> plugin take precedence over an <code>--env</code> value for the same key. Values may be given as <code>--option value</code> or <code>--option=value</code>, flags must be given without a value, and any other option is ignored.</p>
 <h3 id="changing-the-projecttoml-location">Changing the <code>project.toml</code> location<a class="headerlink" href="#changing-the-projecttoml-location" title="Permanent link">&para;</a></h3>
 <p>The <code>project.toml</code> is expected to be found in a specific directory, depending on the deploy approach:</p>
 <ul>
@@ -5443,17 +5467,17 @@
 <li>The root of the source code tree for all other deploys (git push, <code>git:from-archive</code>, <code>git:sync</code>).</li>
 </ul>
 <p>Sometimes it may be desirable to set a different path for a given app, e.g. when deploying from a monorepo. This can be done via the <code>projecttoml-path</code> property:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>projecttoml-path<span class="w"> </span>.dokku/project.toml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>projecttoml-path<span class="w"> </span>.dokku/project.toml
 </code></pre></div>
 <p>The value is the path to the desired file <em>relative</em> to the base search directory, and will never be treated as absolute paths in any context. Absolute values and values that point outside of the repository are rejected. If that file does not exist within the repository, Dokku will continue the build process as if the repository has no <code>project.toml</code>.</p>
 <p>The default value may be set by passing an empty value for the option:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>projecttoml-path
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>projecttoml-path
 </code></pre></div>
 <p>The <code>projecttoml-path</code> property can also be set globally. The global default is <code>project.toml</code>, and the global value is used when no app-specific value is set.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>projecttoml-path<span class="w"> </span>project2.toml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>projecttoml-path<span class="w"> </span>project2.toml
 </code></pre></div>
 <p>The default value may be set by passing an empty value for the option.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>projecttoml-path
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>projecttoml-path
 </code></pre></div>
 <h3 id="displaying-builder-pack-reports-for-an-app">Displaying builder-pack reports for an app<a class="headerlink" href="#displaying-builder-pack-reports-for-an-app" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
@@ -5464,31 +5488,31 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>builder-pack:report
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>builder-pack:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>=====&gt; node-js-app builder-pack information
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>       Builder pack computed projecttoml path: project2.toml
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>       Builder pack global projecttoml path:
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>       Builder pack projecttoml path:          project2.toml
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>       Builder pack computed stack:            heroku/builder:24
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>       Builder pack global stack:
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>       Builder pack stack:
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>=====&gt; python-sample builder-pack information
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>       Builder pack computed projecttoml path: project.toml
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>       Builder pack global projecttoml path:
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>       Builder pack projecttoml path:
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>       Builder pack computed stack:            heroku/builder:24
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>       Builder pack global stack:
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>       Builder pack stack:
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>=====&gt; ruby-sample builder-pack information
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>       Builder pack computed projecttoml path: project.toml
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>       Builder pack global projecttoml path:
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>       Builder pack projecttoml path:
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>       Builder pack computed stack:            heroku/builder:24
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>       Builder pack global stack:
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>       Builder pack stack:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>=====&gt; node-js-app builder-pack information
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>       Builder pack computed projecttoml path: project2.toml
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>       Builder pack global projecttoml path:
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>       Builder pack projecttoml path:          project2.toml
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>       Builder pack computed stack:            heroku/builder:24
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>       Builder pack global stack:
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>       Builder pack stack:
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>=====&gt; python-sample builder-pack information
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>       Builder pack computed projecttoml path: project.toml
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>       Builder pack global projecttoml path:
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>       Builder pack projecttoml path:
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>       Builder pack computed stack:            heroku/builder:24
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>       Builder pack global stack:
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>       Builder pack stack:
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>=====&gt; ruby-sample builder-pack information
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>       Builder pack computed projecttoml path: project.toml
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>       Builder pack global projecttoml path:
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>       Builder pack projecttoml path:
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>       Builder pack computed stack:            heroku/builder:24
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>       Builder pack global stack:
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>       Builder pack stack:
 </code></pre></div>
 </div>
 </div>
@@ -5498,14 +5522,14 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>builder-pack:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>builder-pack:report<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>=====&gt; node-js-app builder-pack information
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>       Builder pack computed projecttoml path: project2.toml
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>       Builder pack global projecttoml path:
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>       Builder pack projecttoml path:          project2.toml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>=====&gt; node-js-app builder-pack information
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>       Builder pack computed projecttoml path: project2.toml
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>       Builder pack global projecttoml path:
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>       Builder pack projecttoml path:          project2.toml
 </code></pre></div>
 </div>
 </div>
@@ -5514,11 +5538,11 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Shell</label><label for="__tabbed_3_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>builder-pack:report<span class="w"> </span>node-js-app<span class="w"> </span>--builder-pack-projecttoml-path
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>builder-pack:report<span class="w"> </span>node-js-app<span class="w"> </span>--builder-pack-projecttoml-path
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>project2.toml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>project2.toml
 </code></pre></div>
 </div>
 </div>
@@ -5529,18 +5553,18 @@
 <p>Introduced in 0.23.0. The <code>stack</code> property moved from the <code>buildpacks</code> plugin to the <code>builder-pack</code> plugin in 0.39.0.</p>
 </div>
 <p>The default stack builder in use by CNB buildpacks in Dokku is based on <code>heroku/builder:24</code>. Users may desire to switch the stack builder to a custom version, either to update the operating system or to customize packages included with the stack builder. This can be performed via the <code>builder-pack:set</code> command.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>stack<span class="w"> </span>paketobuildpacks/build:base-cnb
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>stack<span class="w"> </span>paketobuildpacks/build:base-cnb
 </code></pre></div>
 <p>The specified stack builder can also be unset by omitting the name of the stack builder when calling <code>builder-pack:set</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>stack
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>node-js-app<span class="w"> </span>stack
 </code></pre></div>
 <p>A change in the stack builder value flags the next build to run with <code>--clear-cache</code> so a stale pack cache is not reused.</p>
 <p>Finally, stack builders can be set or unset globally as a fallback. This will take precedence over a globally set <code>DOKKU_CNB_BUILDER</code> environment variable (<code>heroku/builder:24</code> by default).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># set globally</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>stack<span class="w"> </span>paketobuildpacks/build:base-cnb
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># unset globally</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>stack
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># set globally</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>stack<span class="w"> </span>paketobuildpacks/build:base-cnb
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># unset globally</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>dokku<span class="w"> </span>builder-pack:set<span class="w"> </span>--global<span class="w"> </span>stack
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
