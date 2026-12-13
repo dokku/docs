@@ -5990,6 +5990,7 @@
 </code></pre></div>
 <p><code>proxy:route:set</code> uses set semantics: the resulting route is fully described by its arguments. Omitting <code>--port</code> resets the port to <code>5000</code>; omitting <code>--strip-prefix</code> resets the flag to off. This makes the command safely re-runnable from declarative config tools such as <a href="https://github.com/dokku/docket">dokku/docket</a>.</p>
 <p>The <code>web</code> process cannot be a route target since it serves the implicit <code>/</code> catch-all.</p>
+<p>A route path must start with <code>/</code> and must not end with <code>/</code>. Each segment of the path must be non-empty and may only contain letters, digits, <code>-</code>, <code>.</code>, <code>_</code>, <code>~</code> and <code>%</code>, so percent-encoding is used for any other character. A stored route that does not follow these rules is refused when the proxy configuration is built, and can be removed with <code>proxy:route:remove</code>.</p>
 <h4 id="removing-a-route">Removing a route<a class="headerlink" href="#removing-a-route" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>dokku<span class="w"> </span>proxy:route:remove<span class="w"> </span>node-js-app<span class="w"> </span>/api/v0
 </code></pre></div>

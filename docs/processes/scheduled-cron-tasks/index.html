@@ -5563,7 +5563,7 @@
 <ul>
 <li><code>command</code>: A command to be run within the built app image. Specified commands can also be <code>Procfile</code> entries.</li>
 <li><code>maintenance</code>: A boolean value that decides whether the cron task is in maintenance and therefore executable or not.</li>
-<li><code>schedule</code>: A <a href="https://en.wikipedia.org/wiki/Cron#Overview">cron-compatible</a> scheduling definition upon which to run the command. Seconds are generally not supported.</li>
+<li><code>schedule</code>: A <a href="https://en.wikipedia.org/wiki/Cron#Overview">cron-compatible</a> scheduling definition upon which to run the command. Seconds are generally not supported. The schedule must fit on a single line.</li>
 <li><code>concurrency_policy</code>: A string (default: <code>allow</code>), that controls whether the cron task can be run concurrently with another invocation of itself. Valid options are <code>allow</code> (allow concurrency), <code>forbid</code> (exit the new cron task if there is an existing one), <code>replace</code> (delete any existing cron task and start the new one).</li>
 </ul>
 <p>Zero or more cron tasks can be specified per app. Cron tasks are validated after the build artifact is created but before the app is deployed, and the cron schedule is updated during the post-deploy phase.</p>
