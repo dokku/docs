@@ -6321,6 +6321,7 @@
 <p class="admonition-title">Note</p>
 <p>this user must exist in your herokuish image.</p>
 </div>
+<p>The value must be a user name of at most 32 characters, starting with a lowercase letter or underscore and containing only lowercase letters, digits, underscores and hyphens, or a numeric uid. Builds and deploys of a herokuish app fail when <code>DOKKU_APP_USER</code> is set to any other value.</p>
 <p>Additionally, the default <code>docker-local</code> scheduler that comes with Dokku will ensure your storage mounts are owned by either <code>herokuishuser</code> or the overridden value you have set in <code>DOKKU_APP_USER</code>. See the <a href="../../deployment/schedulers/docker-local/#disabling-chown-of-persistent-storage">docker-local scheduler documentation</a> docs for more information.</p>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <h3 id="internal-properties">Internal properties<a class="headerlink" href="#internal-properties" title="Permanent link">&para;</a></h3>

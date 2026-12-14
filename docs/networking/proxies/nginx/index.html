@@ -6533,7 +6533,7 @@
 <p>Finally, each process type has it's network listeners - a list of IP:PORT pairs for the respective app containers - exposed via an <code>.DOKKU_APP_${PROCESS_TYPE}_LISTENERS</code> variable - the <code>PROCESS_TYPE</code> will be upper-cased with hyphens transformed into underscores. Users can use the new variables to expose non-web processes via the nginx proxy.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Application environment variables are available for use in custom templates. To do so, use the form of <code>{{ var "FOO" }}</code> to access a variable named <code>FOO</code>.</p>
+<p>Application environment variables are available for use in custom templates. To do so, use the form of <code>{{ var "FOO" }}</code> to access a variable named <code>FOO</code>. The <a href="../../../configuration/environment-variables/#names-reserved-for-host-processes">names reserved for host processes</a> are not available.</p>
 </div>
 <h4 id="customizing-via-configuration-files-included-by-the-default-templates">Customizing via configuration files included by the default templates<a class="headerlink" href="#customizing-via-configuration-files-included-by-the-default-templates" title="Permanent link">&para;</a></h4>
 <p>The default nginx.conf template will include everything from your apps <code>nginx.conf.d/</code> subdirectory in the main <code>server {}</code> block (see above):</p>
