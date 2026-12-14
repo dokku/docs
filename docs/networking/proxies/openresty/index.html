@@ -5882,7 +5882,7 @@
 <p>The above command will show logs continually from the openresty container, with an initial history of 10 log lines</p>
 <h3 id="customizing-openresty-settings-for-an-app">Customizing Openresty Settings for an app<a class="headerlink" href="#customizing-openresty-settings-for-an-app" title="Permanent link">&para;</a></h3>
 <h4 id="openresty-properties">OpenResty Properties<a class="headerlink" href="#openresty-properties" title="Permanent link">&para;</a></h4>
-<p>The OpenResty plugin supports all properties supported by the <code>nginx:set</code> command via <code>openresty:set</code>. At this time, please consult the nginx documentation for more information on what properties are available.</p>
+<p>The OpenResty plugin supports all properties supported by the <code>nginx:set</code> command via <code>openresty:set</code>. At this time, please consult the nginx documentation for more information on what properties are available. Values are checked against the same formats as <code>nginx:set</code>, and a deploy fails if a stored value does not match its format.</p>
 <p>Please note that the oldest running container will be used for OpenResty configuration, and thus newer config may not apply until older app containers are retired during/after a deploy, depending on your zero-downtime settings.</p>
 <h4 id="custom-openresty-templates">Custom OpenResty Templates<a class="headerlink" href="#custom-openresty-templates" title="Permanent link">&para;</a></h4>
 <p>At this time, the OpenResty plugin does not allow complete customization of the template used to manage an app's vhost. Apps will use a template provided by the OpenResty container to proxy requests. See the next section for documentation on how to configure portions of the template.</p>
@@ -5895,6 +5895,16 @@
 </ul>
 <p>Custom snippets filenames may only include alphanumeric, underscore, and dot characters. For security reasons, filenames that contain other characters will be ignored.</p>
 <p>For apps deployed from an image via <code>git:from-image</code> or <code>git:load-image</code>, the folders are read from the image's <code>WORKDIR</code>. Either folder must not be a symlink in the image, or the deploy will fail.</p>
+<p>Snippets may not use directives that load code or modules into the OpenResty master process: <code>init_by_lua*</code>, <code>perl*</code>, <code>load_module</code> and <code>ssl_engine</code>. A deploy fails if a snippet uses one of these directives or cannot be parsed.</p>
+<div class="admonition tip">
+<p class="admonition-title">New</p>
+<p>Introduced in 0.39.0</p>
+</div>
+<p>To stop injecting snippets from an app's repository or image, set the <code>disable-custom-config</code> property to <code>true</code>. It may be set per app or globally.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>node-js-app<span class="w"> </span>disable-custom-config<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>disable-custom-config<span class="w"> </span><span class="nb">true</span>
+</code></pre></div>
+<p>Snippets are skipped on the next deploy or rebuild.</p>
 <h3 id="domain-redirects">Domain redirects<a class="headerlink" href="#domain-redirects" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
 <p class="admonition-title">New</p>
@@ -5906,35 +5916,37 @@
 <p>Refer to the upstream <a href="https://github.com/dokku/openresty-docker-proxy">openresty-docker-proxy</a> documentation for more information on what labels are available.</p>
 <h4 id="adding-a-label">Adding a label<a class="headerlink" href="#adding-a-label" title="Permanent link">&para;</a></h4>
 <p>To add a custom container label to an app, use the <code>openresty:labels:add</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>openresty:labels:add<span class="w"> </span>node-js-app<span class="w"> </span>openresty.directive<span class="w"> </span>value
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>openresty:labels:add<span class="w"> </span>node-js-app<span class="w"> </span>openresty.directive<span class="w"> </span>value
 </code></pre></div>
 <p>This will add the label <code>openresty.directive=value</code> to the app's containers. After adding a label, you will need to rebuild or redeploy the app for the label to be applied to running containers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
 </code></pre></div>
+<p>Label names must start with <code>openresty.</code> and may only contain letters, numbers, <code>.</code>, <code>_</code>, <code>@</code>, <code>/</code> and <code>-</code>. The <code>openresty.domains</code>, <code>openresty.include-*</code>, <code>openresty.route.*</code> and <code>openresty.redirect.*</code> labels are refused, as they are set from the app's domains, routes, redirects and custom snippets. Label values may not contain semicolons, braces, quotes, backslashes or control characters such as newlines. A deploy fails if a stored label does not follow these rules. The error names the label to remove with <code>openresty:labels:remove</code>.</p>
+<p>Labels whose names start with <code>caddy</code>, <code>traefik.</code>, <code>haproxy.</code> or <code>openresty.</code> that are set on the app's image, such as with a Dockerfile <code>LABEL</code> instruction or inherited from a base image, are checked against the same rules when the app is released, and the deploy fails if one does not follow them.</p>
 <h4 id="removing-a-label">Removing a label<a class="headerlink" href="#removing-a-label" title="Permanent link">&para;</a></h4>
 <p>To remove a custom container label from an app, use the <code>openresty:labels:remove</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>openresty:labels:remove<span class="w"> </span>node-js-app<span class="w"> </span>openresty.directive
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>openresty:labels:remove<span class="w"> </span>node-js-app<span class="w"> </span>openresty.directive
 </code></pre></div>
 <p>This will remove the specified label from the app. After removing a label, you will need to rebuild or redeploy the app for the change to be applied to running containers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
 </code></pre></div>
 <h4 id="showing-labels">Showing labels<a class="headerlink" href="#showing-labels" title="Permanent link">&para;</a></h4>
 <p>To view all custom container labels for an app, use the <code>openresty:labels:show</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>openresty:labels:show<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>dokku<span class="w"> </span>openresty:labels:show<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>To view a specific label value, provide the label name:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>dokku<span class="w"> </span>openresty:labels:show<span class="w"> </span>node-js-app<span class="w"> </span>openresty.directive
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>openresty:labels:show<span class="w"> </span>node-js-app<span class="w"> </span>openresty.directive
 </code></pre></div>
 <h3 id="ssl-configuration">SSL Configuration<a class="headerlink" href="#ssl-configuration" title="Permanent link">&para;</a></h3>
 <p>The OpenResty plugin only supports automatic ssl certificates from it's letsencrypt integration. Managed certificates provided by the <code>certs</code> plugin are ignored.</p>
 <h4 id="enabling-letsencrypt-integration">Enabling letsencrypt integration<a class="headerlink" href="#enabling-letsencrypt-integration" title="Permanent link">&para;</a></h4>
 <p>By default, letsencrypt is disabled and https port mappings are ignored. To enable, set the <code>letsencrypt-email</code> property with the <code>--global</code> flag:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-email<span class="w"> </span>automated@dokku.sh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-email<span class="w"> </span>automated@dokku.sh
 </code></pre></div>
 <p>After enabling, the OpenResty container will need to be restarted and apps will need to be rebuilt. All http requests will then be redirected to https.</p>
 <h4 id="customizing-the-letsencrypt-server">Customizing the letsencrypt server<a class="headerlink" href="#customizing-the-letsencrypt-server" title="Permanent link">&para;</a></h4>
 <p>The letsencrypt integration is set to the production letsencrypt server by default. To change this, set the <code>letsencrypt-server</code> property with the <code>--global</code> flag:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-server<span class="w"> </span>https://acme-staging-v02.api.letsencrypt.org/directory
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-server<span class="w"> </span>https://acme-staging-v02.api.letsencrypt.org/directory
 </code></pre></div>
 <p>After enabling, the OpenResty container will need to be restarted and apps will need to be rebuilt to retrieve certificates from the new server.</p>
 <h4 id="limiting-letsencrypt-to-certain-domains">Limiting letsencrypt to certain domains<a class="headerlink" href="#limiting-letsencrypt-to-certain-domains" title="Permanent link">&para;</a></h4>
@@ -5944,48 +5956,48 @@
 </div>
 <p>In cases where your server's IP may have invalid domains pointing at it, limiting letsencrypt to certain allowed domains may be desirable to reduce spam requests on the Letsencrypt servers. The default is to allow all domains to have certificates retrieved, but this can be limited by specifying the <code>allowed-letsencrypt-domains-func-base64</code> global property.</p>
 <p>The default internal value for <code>allowed-letsencrypt-domains-func-base64</code> is the base64 representation of <code>return true</code>, and is meant to be the body of a lua function that return a boolean value.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nv">value</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s1">'return true'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-w<span class="w"> </span><span class="m">0</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>allowed-letsencrypt-domains-func-base64<span class="w"> </span><span class="nv">$value</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nv">value</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s1">'return true'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-w<span class="w"> </span><span class="m">0</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>allowed-letsencrypt-domains-func-base64<span class="w"> </span><span class="nv">$value</span>
 </code></pre></div>
 <p>As this is a global value, once changed, OpenResty should be stopped and started again for the value to take effect:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>openresty:stop
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>dokku<span class="w"> </span>openresty:start
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>dokku<span class="w"> </span>openresty:stop
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>dokku<span class="w"> </span>openresty:start
 </code></pre></div>
 <p>A more complex example would be to limit provisioning of certificates to domains in a specific list. The body of the lua function has access to a variable <code>domain</code>, and we can use it like so:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="nv">body</span><span class="o">=</span><span class="s1">'allowed_domains = {"domain.com", "extra-domain.com"}</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="s1">for index, value in ipairs(allowed_domains) do</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="s1">  if value == domain then</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="s1">    return true</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="s1">  end</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="s1">end</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="s1">return false</span>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="s1">'</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nv">value</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$body</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-w<span class="w"> </span><span class="m">0</span><span class="k">)</span><span class="s2">"</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>allowed-letsencrypt-domains-func-base64<span class="w"> </span><span class="nv">$value</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="nv">body</span><span class="o">=</span><span class="s1">'allowed_domains = {"domain.com", "extra-domain.com"}</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="s1">for index, value in ipairs(allowed_domains) do</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="s1">  if value == domain then</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="s1">    return true</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="s1">  end</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="s1">end</span>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="s1">return false</span>
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="s1">'</span>
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="nv">value</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$body</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>base64<span class="w"> </span>-w<span class="w"> </span><span class="m">0</span><span class="k">)</span><span class="s2">"</span>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>allowed-letsencrypt-domains-func-base64<span class="w"> </span><span class="nv">$value</span>
 </code></pre></div>
 <p>To reset the value to the default, simply specify a blank value prior to restarting OpenResty:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>allowed-letsencrypt-domains-func-base64
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>openresty:set<span class="w"> </span>--global<span class="w"> </span>allowed-letsencrypt-domains-func-base64
 </code></pre></div>
 <h2 id="displaying-openresty-reports-for-an-app">Displaying OpenResty reports for an app<a class="headerlink" href="#displaying-openresty-reports-for-an-app" title="Permanent link">&para;</a></h2>
 <p>You can get a report about the app's OpenResty config using the <code>openresty:report</code> command:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>openresty:report
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>dokku<span class="w"> </span>openresty:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>=====&gt; node-js-app openresty information
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>       Openresty letsencrypt email:       automated@dokku.sh
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>=====&gt; python-app openresty information
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>       Openresty letsencrypt email:       automated@dokku.sh
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>=====&gt; ruby-app openresty information
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>       Openresty letsencrypt email:       automated@dokku.sh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>=====&gt; node-js-app openresty information
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>       Openresty letsencrypt email:       automated@dokku.sh
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>=====&gt; python-app openresty information
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>       Openresty letsencrypt email:       automated@dokku.sh
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>=====&gt; ruby-app openresty information
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>       Openresty letsencrypt email:       automated@dokku.sh
 </code></pre></div>
 </div>
 </div>
@@ -5994,19 +6006,19 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>openresty:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>dokku<span class="w"> </span>openresty:report<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>=====&gt; node-js-app openresty information
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>       Openresty letsencrypt email:       automated@dokku.sh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>=====&gt; node-js-app openresty information
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>       Openresty image:                   dokku/openresty-docker-proxy:0.5.6
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>       Openresty letsencrypt email:       automated@dokku.sh
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>You can pass flags which will output only the value of the specific information you want. For example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>dokku<span class="w"> </span>openresty:report<span class="w"> </span>node-js-app<span class="w"> </span>--openresty-computed-letsencrypt-email
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>dokku<span class="w"> </span>openresty:report<span class="w"> </span>node-js-app<span class="w"> </span>--openresty-computed-letsencrypt-email
 </code></pre></div>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <h3 id="settable-properties">Settable properties<a class="headerlink" href="#settable-properties" title="Permanent link">&para;</a></h3>
@@ -6079,6 +6091,13 @@
 <td><code>1m</code></td>
 <td><code>--openresty-client-max-body-size</code>, <code>--openresty-global-client-max-body-size</code>, <code>--openresty-computed-client-max-body-size</code></td>
 <td>Maximum allowed request body size</td>
+</tr>
+<tr>
+<td><code>disable-custom-config</code></td>
+<td>app or global</td>
+<td><code>false</code></td>
+<td><code>--openresty-disable-custom-config</code>, <code>--openresty-global-disable-custom-config</code>, <code>--openresty-computed-disable-custom-config</code></td>
+<td>When <code>true</code>, snippets from the app's <code>openresty/http-includes</code> and <code>openresty/http-location-includes</code> folders are not injected</td>
 </tr>
 <tr>
 <td><code>error-log-path</code></td>
