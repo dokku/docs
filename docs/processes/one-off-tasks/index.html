@@ -5398,6 +5398,7 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># optionally, run can be passed custom environment variables</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dokku<span class="w"> </span>run<span class="w"> </span>--env<span class="w"> </span><span class="s2">"NODE_ENV=development"</span><span class="w"> </span>--env<span class="w"> </span><span class="s2">"PATH=/custom/path"</span><span class="w"> </span>node-js-app<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>mytask
 </code></pre></div>
+<p>Each <code>--env</code> value is passed to the container as a single environment variable, including any spaces in its value. The variable name must start with a letter or underscore and contain only letters, numbers and underscores. Flags other than the ones listed above are refused.</p>
 <p>One off containers are removed at the end of process execution.</p>
 <p>In addition, one-off containers also run for a max of 24 hours (86400 seconds) by default, after which they are reaped. This can be changed by setting the <code>--ttl-seconds</code> argument:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># runs for 10 minutes</span>
@@ -5414,7 +5415,7 @@
 <p>The Procfile command is split into arguments using the same shell quoting rules used when deploying the app. See the <a href="../process-management/#procfile">Procfile documentation</a> for more details.</p>
 <p>If the argument is not defined in the <code>Procfile</code>, it is run as a command. If the <code>Procfile</code> lookup itself fails - for example, because the app config cannot be exported - <code>run</code> fails with the reason for the failure instead of running the argument as a command.</p>
 <h4 id="specifying-container-labels">Specifying container labels<a class="headerlink" href="#specifying-container-labels" title="Permanent link">&para;</a></h4>
-<p>Containers may have specific labels attached. In order to avoid issues with dokku internals, do not use any labels beginning with either <code>com.dokku</code> or <code>org.label-schema</code>.</p>
+<p>Containers may have specific labels attached by passing <code>--label=KEY=VALUE</code> flags before the <code>run</code> command. Labels beginning with either <code>com.dokku.</code> or <code>org.label-schema.</code>, along with the <code>dokku</code> label, are reserved for Dokku internals and are refused, as are other forms such as <code>--label-file</code>. Each label is passed to the container as a single argument, so its value may contain spaces.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>--label<span class="o">=</span>com.example.test-label<span class="o">=</span>value<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
 </code></pre></div>
 <h4 id="disabling-tty">Disabling TTY<a class="headerlink" href="#disabling-tty" title="Permanent link">&para;</a></h4>

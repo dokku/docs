@@ -5789,14 +5789,14 @@
 </div>
 </div>
 </div>
-<p>Each entry mirrors the underlying attachment. <code>readonly</code> (boolean) and <code>volume_options</code> (string) reflect <code>Attachment.Readonly</code> and <code>Attachment.VolumeOptions</code> directly and are only present when set, so external tooling can drift-detect attachments against the raw attachment fields. For example, a mount created with <code>--volume-options noexec,nosuid --volume-readonly</code> renders as:</p>
+<p>Each entry mirrors the underlying attachment. <code>readonly</code> (boolean) and <code>volume_options</code> (string) reflect <code>Attachment.Readonly</code> and <code>Attachment.VolumeOptions</code> directly and are only present when set, so external tooling can drift-detect attachments against the raw attachment fields. For example, a mount created with <code>--volume-options z,rslave --volume-readonly</code> renders as:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>[
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  {
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    "entry_name": "node-js-data",
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    "host_path": "/var/lib/dokku/data/storage/node-js-data",
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    "container_path": "/app/storage",
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    "readonly": true,
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    "volume_options": "noexec,nosuid"
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    "volume_options": "z,rslave"
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>  }
 <a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>]
 </code></pre></div>
@@ -5847,6 +5847,7 @@
 </ul>
 <p>Users deploying via Dockerfile will want to specify <code>--chown false</code> and manually <code>chown</code> the created directory if the user and/or group id  of the running process in the deployed container do not correspond to any of the above options.</p>
 <p>The <code>--chown</code> flag - whether on <code>storage:create</code> or <code>storage:ensure-directory</code> - only manages the default <code>/var/lib/dokku/data/storage/&lt;name&gt;</code> location. If a custom <code>&lt;path&gt;</code> is passed to <code>storage:create</code>, the chown call is refused and the operator must chown the path themselves.</p>
+<p>Setting ownership or permissions on, and removing, a directory in the default location is done by helpers that act on the storage directory recorded in <code>/etc/dokku/storage-directory</code> when the storage plugin is installed. After changing <code>DOKKU_LIB_PATH</code>, run <code>dokku plugin:install</code> to update it. If <code>/var/lib/dokku/data/storage</code> is itself a symlink, the recorded directory is its target. The helpers refuse a storage directory entry that is a symlink. To keep storage for an app on another disk, pass that path to <code>storage:create</code> instead of linking an entry under the default location.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Failing to set the correct directory ownership may result in issues in persisting files written to the mounted storage directory.</p>
@@ -6000,11 +6001,11 @@
 <p class="admonition-title">Info</p>
 <p>If the <code>/storage</code> path within the container had pre-existing content, the container files will be over-written. This may be an issue for users that create assets at build time but then mount a directory at the same place during runtime. Files are not merged.</p>
 </div>
-<p>For named storage entries, additional Docker mount options can be passed via <code>--volume-options</code>. The value is a comma-separated mount-options string stored verbatim on the attachment and rendered into the <code>-v</code> flag at deploy time. This is useful for SELinux labels (<code>Z</code>, <code>z</code>) or hardening flags (<code>noexec,nosuid</code>):</p>
+<p>For named storage entries, additional Docker mount options can be passed via <code>--volume-options</code>. The value is a comma-separated list of Docker bind mount options stored on the attachment and rendered into the <code>-v</code> flag at deploy time. Each option must be one of <code>cached</code>, <code>consistent</code>, <code>delegated</code>, <code>nocopy</code>, <code>private</code>, <code>rprivate</code>, <code>ro</code>, <code>rshared</code>, <code>rslave</code>, <code>rw</code>, <code>shared</code>, <code>slave</code>, <code>z</code> or <code>Z</code>. This is useful for SELinux labels (<code>Z</code>, <code>z</code>) or mount propagation (<code>rslave</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dokku<span class="w"> </span>storage:create<span class="w"> </span>node-js-data
 <a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>dokku<span class="w"> </span>storage:mount<span class="w"> </span>node-js-app<span class="w"> </span>node-js-data<span class="w"> </span>--container-dir<span class="w"> </span>/app/storage<span class="w"> </span>--volume-options<span class="w"> </span>Z
 </code></pre></div>
-<p>When combined with <code>--volume-readonly</code>, the rendered options become <code>ro,&lt;volume-options&gt;</code> - for example, <code>--volume-options noexec,nosuid --volume-readonly</code> renders as <code>:ro,noexec,nosuid</code>.</p>
+<p>When combined with <code>--volume-readonly</code>, the rendered options become <code>ro,&lt;volume-options&gt;</code> - for example, <code>--volume-options z,rslave --volume-readonly</code> renders as <code>:ro,z,rslave</code>.</p>
 <p>Re-running <code>storage:mount</code> against a named entry with the same <code>--container-dir</code> and <code>--process-type</code> updates the existing attachment's mount-time attributes (<code>--phase</code>, <code>--volume-subpath</code>, <code>--volume-readonly</code>, <code>--volume-chown</code>, <code>--volume-options</code>) in place rather than appending a duplicate. This is the idempotent equivalent of <code>storage:set</code> for entries, and lets declarative tooling change a mount-time attribute without an unmount-then-remount dance that would briefly drop the volume from <code>storage:report</code>. Mount-time fields are rewritten wholesale, not merged - omitting a flag on a re-mount clears any previously-set value. The legacy <code>host:container[:opts]</code> form still rejects duplicates with <code>Mount path already exists.</code>.</p>
 <p>Once persistent storage is mounted, the app requires a restart. See the <a href="../../processes/process-management/">process scaling documentation</a> for more information.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>ps:restart<span class="w"> </span>app-name
@@ -6043,7 +6044,7 @@
 <p>Anything previously mounted and not named in the call is unmounted. Each pair takes the same optional third field as the legacy colon form, a comma-separated list, and that list carries every mount-time attribute the mount needs, so two mounts declared in one call can differ in all of them:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>dokku<span class="w"> </span>storage:mount<span class="w"> </span>--replace<span class="w"> </span>node-js-app<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">  </span>node-js-data:/app/storage:ro,Z,volume-subpath<span class="o">=</span>uploads,volume-chown<span class="o">=</span>herokuish<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">  </span>node-js-cache:/cache:phase<span class="o">=</span>deploy,phase<span class="o">=</span>run,noexec
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">  </span>node-js-cache:/cache:phase<span class="o">=</span>deploy,phase<span class="o">=</span>run,z
 </code></pre></div>
 <table>
 <thead>

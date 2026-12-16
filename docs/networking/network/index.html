@@ -5796,6 +5796,7 @@
 <a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="c1"># typically blocks access to services and external routing</span>
 <a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>dokku<span class="w"> </span>network:set<span class="w"> </span>node-js-app<span class="w"> </span>initial-network<span class="w"> </span>global-network
 </code></pre></div>
+<p>Network names must start with a letter or number and contain only letters, numbers, underscores, periods and dashes. Other values, such as <code>container:&lt;id&gt;</code>, are refused when set, and a deploy fails if a previously stored <code>initial-network</code> value does not match this format.</p>
 <p>Multiple networks can also be specified for the <code>attach-post-create</code> and <code>attach-post-deploy</code> phases.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># one or more networks can be specified</span>
 <a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>dokku<span class="w"> </span>network:set<span class="w"> </span>node-js-app<span class="w"> </span>attach-post-create<span class="w"> </span>test-network<span class="w"> </span>test-network-2

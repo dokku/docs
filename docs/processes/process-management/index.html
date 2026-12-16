@@ -5897,23 +5897,23 @@
 </thead>
 <tbody>
 <tr>
-<td><code>stop-timeout</code></td>
-<td>Configurable grace period given to the <code>docker stop</code> command. If a container has not stopped by this time, a <code>kill -9</code> signal or equivalent is sent in order to force-terminate the container. Both the <code>ps:stop</code> and <code>apps:destroy</code> commands <em>also</em> respect this value. If not specified, the Docker defaults for the <a href="https://docs.docker.com/engine/reference/commandline/stop/"><code>docker stop</code> command</a> will be used.</td>
+<td><code>stop-timeout-seconds</code></td>
+<td>Configurable grace period given to the <code>docker stop</code> command. If a container has not stopped by this time, a <code>kill -9</code> signal or equivalent is sent in order to force-terminate the container. Both the <code>ps:stop</code> and <code>apps:destroy</code> commands <em>also</em> respect this value. If not specified, the Docker defaults for the <a href="https://docs.docker.com/engine/reference/commandline/stop/"><code>docker stop</code> command</a> will be used. The value must be a whole number of seconds.</td>
 <td><code>30</code></td>
 </tr>
 </tbody>
 </table>
-<p>All settings can be set via the <code>ps:set</code> command. Using <code>stop-timeout</code> as an example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>stop-timeout<span class="w"> </span><span class="m">60</span>
+<p>All settings can be set via the <code>ps:set</code> command. Using <code>stop-timeout-seconds</code> as an example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>stop-timeout-seconds<span class="w"> </span><span class="m">60</span>
 </code></pre></div>
 <p>The default value may be set by passing an empty value for the option in question:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>stop-timeout
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>stop-timeout-seconds
 </code></pre></div>
 <p>Properties can also be set globally. If not set for an app, the global value will apply.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>--global<span class="w"> </span>stop-timeout<span class="w"> </span><span class="m">60</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>--global<span class="w"> </span>stop-timeout-seconds<span class="w"> </span><span class="m">60</span>
 </code></pre></div>
 <p>The global default value may be set by passing an empty value for the option.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>--global<span class="w"> </span>stop-timeout
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>--global<span class="w"> </span>stop-timeout-seconds
 </code></pre></div>
 <h3 id="defining-processes">Defining Processes<a class="headerlink" href="#defining-processes" title="Permanent link">&para;</a></h3>
 <h4 id="procfile">Procfile<a class="headerlink" href="#procfile" title="Permanent link">&para;</a></h4>
@@ -6087,6 +6087,7 @@
 <a id="__codelineno-45-13" name="__codelineno-45-13" href="#__codelineno-45-13"></a><span class="c1"># restart only on non-zero exit status up to 20 times</span>
 <a id="__codelineno-45-14" name="__codelineno-45-14" href="#__codelineno-45-14"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>restart-policy<span class="w"> </span>on-failure:20
 </code></pre></div>
+<p>The number of retries given with <code>on-failure:</code> must be a positive integer. Other values are refused when set, and a deploy fails if a previously stored policy does not match one of the formats above.</p>
 <p>The default policy (<code>on-failure:10</code>) may be restored by passing an empty value:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>restart-policy
 </code></pre></div>
