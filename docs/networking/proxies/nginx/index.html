@@ -3685,6 +3685,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#allowing-scripting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allowing scripting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#available-template-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5892,6 +5903,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#allowing-scripting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allowing scripting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#available-template-variables" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6321,14 +6343,14 @@
 <p class="admonition-title">Note</p>
 <p>Changing this value globally or on a per-app basis will require rebuilding the nginx config via the <code>proxy:build-config</code> command.</p>
 </div>
-<p>You may check nginx access logs via the <code>nginx:access-logs</code> command. This assumes that app access logs are being stored in <code>/var/log/nginx/$APP-access.log</code>, as is the default in the generated <code>nginx.conf</code>.</p>
+<p>You may check nginx access logs via the <code>nginx:access-logs</code> command. This reads the app's computed <code>access-log-path</code>, which defaults to <code>/var/log/nginx/$APP-access.log</code>. The command fails if that path is not a file in the nginx log directory, naming the property to change.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>nginx:access-logs<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>You may also follow the logs by specifying the <code>-t</code> flag.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>nginx:access-logs<span class="w"> </span>node-js-app<span class="w"> </span>-t
 </code></pre></div>
 <h3 id="checking-error-logs">Checking error logs<a class="headerlink" href="#checking-error-logs" title="Permanent link">&para;</a></h3>
-<p>You may check nginx error logs via the <code>nginx:error-logs</code> command. This assumes that app error logs are being stored in <code>/var/log/nginx/$APP-error.log</code>, as is the default in the generated <code>nginx.conf</code>.</p>
+<p>You may check nginx error logs via the <code>nginx:error-logs</code> command. This reads the app's computed <code>error-log-path</code>, which defaults to <code>/var/log/nginx/$APP-error.log</code>. The command fails if that path is not a file in the nginx log directory, naming the property to change.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>nginx:error-logs<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>You may also follow the logs by specifying the <code>-t</code> flag.</p>
@@ -6514,21 +6536,37 @@
 <a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>disable-custom-config<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 <p>Unsetting this value is the same as enabling custom nginx config usage.</p>
+<h4 id="allowing-scripting">Allowing scripting<a class="headerlink" href="#allowing-scripting" title="Permanent link">&para;</a></h4>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Changing this value globally or on a per-app basis will require rebuilding the nginx config via the <code>proxy:build-config</code> command.</p>
+</div>
+<p>An app-supplied <code>nginx.conf.sigil</code> may not use directives that run Lua or njs code in nginx worker processes, such as <code>content_by_lua_block</code>, <code>access_by_lua_file</code> or <code>js_content</code>, since that code can read any file the nginx worker user can read. These directives can be allowed per app or globally via the <code>allow-scripting</code> property. <code>init_by_lua*</code> is never allowed.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># allow Lua and njs handlers for an app</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>allow-scripting<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="c1"># allow Lua and njs handlers for all apps</span>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>allow-scripting<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="c1"># refuse Lua and njs handlers (default)</span>
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>allow-scripting<span class="w"> </span><span class="nb">false</span>
+</code></pre></div>
+<p>Any user that can run <code>nginx:set</code> for an app can enable this property for it. Installations that limit users to specific commands, for example with a <code>user-auth</code> plugin, should not allow <code>nginx:set</code> for users that are not trusted with this access.</p>
 <h4 id="available-template-variables">Available template variables<a class="headerlink" href="#available-template-variables" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>{{ .APP }}                          Application name
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>{{ .APP_SSL_PATH }}                 Path to SSL certificate and key
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>{{ .DOKKU_ROOT }}                   Global Dokku root directory (ex: app dir would be `{{ .DOKKU_ROOT }}/{{ .APP }}`)
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>{{ .HTTP2_ENABLED }}                Set to `true` when http2 should be enabled for https listeners (same as the computed `http2` property)
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>{{ .HTTP3_ENABLED }}                Set to `true` when http3 should be enabled for https listeners (same as the computed `http3` property)
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>{{ .HTTP3_SUPPORTED }}              Set to `true` when the installed nginx is 1.25.0 or newer and built with `--with-http_v3_module`
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>{{ .PROXY_PORT }}                   Non-SSL nginx listener port (same as the `proxy-port` property)
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>{{ .PROXY_SSL_PORT }}               SSL nginx listener port (same as the `proxy-ssl-port` property)
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>{{ .NOSSL_SERVER_NAME }}            List of non-SSL VHOSTS, without any redirect source
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>{{ .PROXY_PORT_MAP }}               List of port mappings (same as the `map` ports property)
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>{{ .PROXY_REDIRECTS }}              Space-separated list of `source|destination|code|tls` domain redirects (see `proxy:redirect:set`)
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>{{ .PROXY_UPSTREAM_PORTS }}         List of configured upstream ports (derived from the `map` ports property)
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>{{ .SSL_INUSE }}                    Boolean set when an app is SSL-enabled
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>{{ .SSL_SERVER_NAME }}              List of SSL VHOSTS, without any redirect source
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>{{ .APP }}                          Application name
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>{{ .APP_SSL_PATH }}                 Path to SSL certificate and key
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>{{ .DOKKU_ROOT }}                   Global Dokku root directory (ex: app dir would be `{{ .DOKKU_ROOT }}/{{ .APP }}`)
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>{{ .HTTP2_ENABLED }}                Set to `true` when http2 should be enabled for https listeners (same as the computed `http2` property)
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>{{ .HTTP3_ENABLED }}                Set to `true` when http3 should be enabled for https listeners (same as the computed `http3` property)
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>{{ .HTTP3_SUPPORTED }}              Set to `true` when the installed nginx is 1.25.0 or newer and built with `--with-http_v3_module`
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>{{ .PROXY_PORT }}                   Non-SSL nginx listener port (same as the `proxy-port` property)
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>{{ .PROXY_SSL_PORT }}               SSL nginx listener port (same as the `proxy-ssl-port` property)
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>{{ .NOSSL_SERVER_NAME }}            List of non-SSL VHOSTS, without any redirect source
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>{{ .PROXY_PORT_MAP }}               List of port mappings (same as the `map` ports property)
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>{{ .PROXY_REDIRECTS }}              Space-separated list of `source|destination|code|tls` domain redirects (see `proxy:redirect:set`)
+<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>{{ .PROXY_UPSTREAM_PORTS }}         List of configured upstream ports (derived from the `map` ports property)
+<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>{{ .SSL_INUSE }}                    Boolean set when an app is SSL-enabled
+<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>{{ .SSL_SERVER_NAME }}              List of SSL VHOSTS, without any redirect source
 </code></pre></div>
 <p>Finally, each process type has it's network listeners - a list of IP:PORT pairs for the respective app containers - exposed via an <code>.DOKKU_APP_${PROCESS_TYPE}_LISTENERS</code> variable - the <code>PROCESS_TYPE</code> will be upper-cased with hyphens transformed into underscores. Users can use the new variables to expose non-web processes via the nginx proxy.</p>
 <div class="admonition note">
@@ -6537,24 +6575,24 @@
 </div>
 <h4 id="customizing-via-configuration-files-included-by-the-default-templates">Customizing via configuration files included by the default templates<a class="headerlink" href="#customizing-via-configuration-files-included-by-the-default-templates" title="Permanent link">&para;</a></h4>
 <p>The default nginx.conf template will include everything from your apps <code>nginx.conf.d/</code> subdirectory in the main <code>server {}</code> block (see above):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>include {{ .DOKKU_ROOT }}/{{ .APP }}/nginx.conf.d/*.conf;
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>include {{ .DOKKU_ROOT }}/{{ .APP }}/nginx.conf.d/*.conf;
 </code></pre></div>
 <p>That means you can put additional configuration in separate files. To increase the client request header timeout, the following can be performed:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>mkdir<span class="w"> </span>/home/dokku/node-js-app/nginx.conf.d/
-<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'client_header_timeout 50s;'</span><span class="w"> </span>&gt;<span class="w"> </span>/home/dokku/node-js-app/nginx.conf.d/timeout.conf
-<a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>chown<span class="w"> </span>dokku:dokku<span class="w"> </span>/home/dokku/node-js-app/nginx.conf.d/upload.conf
-<a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>service<span class="w"> </span>nginx<span class="w"> </span>reload
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>mkdir<span class="w"> </span>/home/dokku/node-js-app/nginx.conf.d/
+<a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'client_header_timeout 50s;'</span><span class="w"> </span>&gt;<span class="w"> </span>/home/dokku/node-js-app/nginx.conf.d/timeout.conf
+<a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>chown<span class="w"> </span>dokku:dokku<span class="w"> </span>/home/dokku/node-js-app/nginx.conf.d/upload.conf
+<a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>service<span class="w"> </span>nginx<span class="w"> </span>reload
 </code></pre></div>
 <p>The example above uses additional configuration files directly on the Dokku host. Unlike the <code>nginx.conf.sigil</code> file, these additional files will not be copied over from your application repo, and thus need to be placed in the <code>/home/dokku/node-js-app/nginx.conf.d/</code> directory manually.</p>
 <p>For PHP Buildpack users, you will also need to provide a <code>Procfile</code> and an accompanying <code>nginx.conf</code> file to customize the nginx config <em>within</em> the container. The following are example contents for your <code>Procfile</code></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>web: vendor/bin/heroku-php-nginx -C nginx.conf -i php.ini php/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>web: vendor/bin/heroku-php-nginx -C nginx.conf -i php.ini php/
 </code></pre></div>
 <p>Your <code>nginx.conf</code> file - not to be confused with Dokku's <code>nginx.conf.sigil</code> - would also need to be configured as shown in this example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>client_header_timeout 50s;
-<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>location / {
-<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>    index index.php;
-<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>    try_files $uri $uri/ /index.php$is_args$args;
-<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>client_header_timeout 50s;
+<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>location / {
+<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>    index index.php;
+<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>    try_files $uri $uri/ /index.php$is_args$args;
+<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>}
 </code></pre></div>
 <p>Please adjust the <code>Procfile</code> and <code>nginx.conf</code> file as appropriate.</p>
 <h3 id="domain-redirects">Domain redirects<a class="headerlink" href="#domain-redirects" title="Permanent link">&para;</a></h3>
@@ -6568,18 +6606,18 @@
 <h3 id="setting-properties-for-the-nginx-config">Setting Properties for the nginx config<a class="headerlink" href="#setting-properties-for-the-nginx-config" title="Permanent link">&para;</a></h3>
 <p>The nginx plugin exposes a variety of properties configurable via the <code>nginx:set</code> command. The properties are used to configure the generated <code>nginx.conf</code> file from the <code>nginx.conf.sigil</code> template. The value precedence is app-specific, then global, and finally the Dokku default.</p>
 <p>The nginx:set command takes an app name or the <code>--global</code> flag.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># set a property for the node-js-app</span>
-<a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>property-name<span class="w"> </span>some-value
-<a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>
-<a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a><span class="c1"># set a property globally</span>
-<a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>property-name<span class="w"> </span>some-value
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># set a property for the node-js-app</span>
+<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>property-name<span class="w"> </span>some-value
+<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
+<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="c1"># set a property globally</span>
+<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>property-name<span class="w"> </span>some-value
 </code></pre></div>
 <p>Additionally, setting an empty value will result in reverting the value back to it's default. For app-specific values, this means that Dokku will revert to the globally specified (or global default) value.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># default the value back to the global value for node-js-app</span>
-<a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>property-name
-<a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a>
-<a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="c1"># use the dokku default as the global value</span>
-<a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>property-name
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># default the value back to the global value for node-js-app</span>
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>property-name
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># use the dokku default as the global value</span>
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>property-name
 </code></pre></div>
 <p>Changing these value globally or on a per-app basis will require rebuilding the nginx config via the <code>proxy:build-config</code> command.</p>
 <p>Values are validated when they are set:</p>
@@ -6587,15 +6625,15 @@
 <li>Timeouts (<code>*-timeout</code>) take an nginx time value, such as <code>60s</code>, <code>30</code> or <code>1m</code>.</li>
 <li><code>client-max-body-size</code>, <code>proxy-buffer-size</code> and <code>proxy-busy-buffers-size</code> take a size, such as <code>8k</code> or <code>1m</code>, and <code>proxy-buffers</code> takes a number and a size, such as <code>8 8k</code>.</li>
 <li><code>hsts-max-age</code> and <code>proxy-keepalive</code> take an integer.</li>
-<li><code>access-log-path</code> and <code>error-log-path</code> take <code>off</code> or an absolute path, and <code>access-log-format</code> takes the name of a log format.</li>
+<li><code>access-log-path</code> and <code>error-log-path</code> take <code>off</code>, <code>/dev/null</code>, <code>/dev/stdout</code>, <code>/dev/stderr</code>, or a file in the nginx log directory (<code>/var/log/nginx</code>, or <code>/var/log/openresty</code> when OpenResty is in use), after following symlinks. <code>access-log-format</code> takes the name of a log format.</li>
 <li><code>proxy-buffering</code>, <code>underscore-in-headers</code> and <code>x-forwarded-ssl</code> take <code>on</code> or <code>off</code>.</li>
-<li><code>disable-custom-config</code>, <code>hsts</code>, <code>hsts-include-subdomains</code>, <code>hsts-preload</code>, <code>http2</code> and <code>http3</code> take <code>true</code> or <code>false</code>.</li>
+<li><code>allow-scripting</code>, <code>disable-custom-config</code>, <code>hsts</code>, <code>hsts-include-subdomains</code>, <code>hsts-preload</code>, <code>http2</code> and <code>http3</code> take <code>true</code> or <code>false</code>.</li>
 <li><code>proxy-http-version</code> takes <code>1.0</code>, <code>1.1</code> or <code>2</code>.</li>
 <li><code>bind-address-ipv4</code> and <code>bind-address-ipv6</code> take an IPv4 or IPv6 address.</li>
 <li><code>nginx-conf-sigil-path</code> takes a relative path within the app, and <code>nginx-service-command</code> takes an absolute path.</li>
 <li>Any other value may not contain semicolons, braces, quotes, backslashes or newlines.</li>
 </ul>
-<p>An empty value always unsets the property. When an app uses the <code>k3s</code> scheduler, a deploy fails before the build starts if a stored value does not match its format, for example one set before these checks existed.</p>
+<p>An empty value always unsets the property. When an app uses the <code>k3s</code> scheduler, a deploy fails before the build starts if a stored value does not match its format, for example one set before these checks existed. Building an app's nginx config, and <code>nginx:access-logs</code> and <code>nginx:error-logs</code>, fail if the app's computed <code>access-log-path</code> or <code>error-log-path</code> is not allowed.</p>
 <table>
 <thead>
 <tr>
@@ -6617,6 +6655,12 @@
 <td><code>${NGINX_LOG_ROOT}/${APP}-access.log</code></td>
 <td>string</td>
 <td>Log path for nginx access logs (set to <code>off</code> to disable)</td>
+</tr>
+<tr>
+<td>allow-scripting</td>
+<td><code>false</code></td>
+<td>boolean</td>
+<td>Allows Lua and njs handlers in an app-supplied <code>nginx.conf.sigil</code></td>
 </tr>
 <tr>
 <td>bind-address-ipv4</td>
@@ -6790,14 +6834,14 @@
 <li><code>http2</code></li>
 </ul>
 <p>HTTP/2 is enabled by default for all https listeners. It can be disabled for an app or globally, for example when the installed nginx version cannot be upgraded to address an HTTP/2 vulnerability.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># disable http2 for the node-js-app</span>
-<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>http2<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
-<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="c1"># disable http2 for all apps</span>
-<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>http2<span class="w"> </span><span class="nb">false</span>
-<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>
-<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="c1"># rebuild the nginx config to apply the change</span>
-<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>dokku<span class="w"> </span>proxy:build-config<span class="w"> </span>--all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># disable http2 for the node-js-app</span>
+<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>http2<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
+<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># disable http2 for all apps</span>
+<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>http2<span class="w"> </span><span class="nb">false</span>
+<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>
+<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="c1"># rebuild the nginx config to apply the change</span>
+<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>dokku<span class="w"> </span>proxy:build-config<span class="w"> </span>--all
 </code></pre></div>
 <p>gRPC (<code>grpc</code> and <code>grpcs</code>) listeners require HTTP/2 and are not affected by this property.</p>
 <div class="admonition warning">
@@ -6814,14 +6858,14 @@
 <li><code>http3</code></li>
 </ul>
 <p>HTTP/3 is disabled by default. When enabled for an app with an SSL certificate, every https listener also listens for QUIC connections on the same UDP port, and responses include an <code>Alt-Svc</code> header advertising HTTP/3 to clients.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># enable http3 for the node-js-app</span>
-<a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>http3<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a>
-<a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># enable http3 for all apps</span>
-<a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>http3<span class="w"> </span><span class="nb">true</span>
-<a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>
-<a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="c1"># rebuild the nginx config to apply the change</span>
-<a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>dokku<span class="w"> </span>proxy:build-config<span class="w"> </span>--all
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="c1"># enable http3 for the node-js-app</span>
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>http3<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="c1"># enable http3 for all apps</span>
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>--global<span class="w"> </span>http3<span class="w"> </span><span class="nb">true</span>
+<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a>
+<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a><span class="c1"># rebuild the nginx config to apply the change</span>
+<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>dokku<span class="w"> </span>proxy:build-config<span class="w"> </span>--all
 </code></pre></div>
 <p>HTTP/3 has the following requirements:</p>
 <ul>
@@ -6853,9 +6897,9 @@
 These headers indicate the IP address of the original client making the request, the protocol of the original request (HTTP or HTTPS), and the port number of the original request, respectively.</p>
 <p>If you have another HTTP proxy sitting in between the end user and your server (for example, a load balancer, or a CDN), then the values of these headers will contain information about (e.g. the IP address of) the closest proxy, and not the end user.</p>
 <p>To fix this, assuming that the other proxy also passes <code>X-Forwarded-*</code> headers, which in turn contain information about the end user, you can tell Nginx include those values in the <code>X-Forwarded-*</code> headers that it sends to your application. You can do this via <code>nginx:set</code>, like so:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-for-value<span class="w"> </span><span class="s1">'$http_x_forwarded_for'</span>
-<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-port-value<span class="w"> </span><span class="s1">'$http_x_forwarded_port'</span>
-<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-proto-value<span class="w"> </span><span class="s1">'$http_x_forwarded_proto'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-for-value<span class="w"> </span><span class="s1">'$http_x_forwarded_for'</span>
+<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-port-value<span class="w"> </span><span class="s1">'$http_x_forwarded_port'</span>
+<a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-proto-value<span class="w"> </span><span class="s1">'$http_x_forwarded_proto'</span>
 </code></pre></div>
 <p>However, note that you should only do this if:</p>
 <ol>
@@ -6864,8 +6908,8 @@ These headers indicate the IP address of the original client making the request,
 </ol>
 <p>Otherwise, if it's possible for clients to make HTTP requests directly against your server, bypassing the other proxy, or if the other proxy is not configured to set these headers, then a client can basically pass any arbitrary values for these headers (which your app then presumably reads) and thereby fake an IP address, for example.</p>
 <p>There's also the <code>X-Forwarded-Ssl</code> header which a less common alternative to <code>X-Forwarded-Proto</code> — and because of that, isn't included in Dokku's default Nginx configuration. It can be turned <code>on</code> if need be:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="c1"># force-setting value to `on`</span>
-<a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-ssl<span class="w"> </span>on
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="c1"># force-setting value to `on`</span>
+<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>x-forwarded-ssl<span class="w"> </span>on
 </code></pre></div>
 <h4 id="changing-log-path">Changing log path<a class="headerlink" href="#changing-log-path" title="Permanent link">&para;</a></h4>
 <div class="admonition warning">
@@ -6877,9 +6921,9 @@ These headers indicate the IP address of the original client making the request,
 <li><code>access-log-path</code></li>
 <li><code>error-log-path</code></li>
 </ul>
-<p>These setting can be useful for enabling or disabling logging by setting the values to <code>off</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>access-log-path<span class="w"> </span>off
-<a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>error-log-path<span class="w"> </span>off
+<p>These setting can be useful for enabling or disabling logging by setting the values to <code>off</code>. Other values must be a file in the nginx log directory (<code>/var/log/nginx</code>, or <code>/var/log/openresty</code> when OpenResty is in use).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>access-log-path<span class="w"> </span>off
+<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>dokku<span class="w"> </span>nginx:set<span class="w"> </span>node-js-app<span class="w"> </span>error-log-path<span class="w"> </span>off
 </code></pre></div>
 <h4 id="changing-log-format">Changing log format<a class="headerlink" href="#changing-log-format" title="Permanent link">&para;</a></h4>
 <p>Properties:</p>
@@ -6887,20 +6931,20 @@ These headers indicate the IP address of the original client making the request,
 <li><code>access-log-format</code></li>
 </ul>
 <p>Prior to changing the log-format, log formats should be specified at a file such as <code>/etc/nginx/conf.d/00-log-formats.conf</code>. This will ensure they are available within your app's nginx context. For instance, the following may be added to the above file. It only needs to be specified once to be used for all apps.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># /etc/nginx/conf.d/00-log-formats.conf</span>
-<a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a><span class="c1"># escape=json was added in nginx 1.11.8</span>
-<a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="k">log_format</span><span class="w"> </span><span class="s">json_combined</span><span class="w"> </span><span class="s">escape=json</span>
-<a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a><span class="w">  </span><span class="s">'</span><span class="p">{</span><span class="kn">'</span>
-<a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a><span class="w">    </span><span class="s">'"time_local":"</span><span class="nv">$time_local",'</span>
-<a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a><span class="w">    </span><span class="s">'"remote_addr":"</span><span class="nv">$remote_addr",'</span>
-<a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a><span class="w">    </span><span class="s">'"remote_user":"</span><span class="nv">$remote_user",'</span>
-<a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a><span class="w">    </span><span class="s">'"request":"</span><span class="nv">$request",'</span>
-<a id="__codelineno-41-9" name="__codelineno-41-9" href="#__codelineno-41-9"></a><span class="w">    </span><span class="s">'"status":"</span><span class="nv">$status",'</span>
-<a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a><span class="w">    </span><span class="s">'"body_bytes_sent":"</span><span class="nv">$body_bytes_sent",'</span>
-<a id="__codelineno-41-11" name="__codelineno-41-11" href="#__codelineno-41-11"></a><span class="w">    </span><span class="s">'"request_time":"</span><span class="nv">$request_time",'</span>
-<a id="__codelineno-41-12" name="__codelineno-41-12" href="#__codelineno-41-12"></a><span class="w">    </span><span class="s">'"http_referrer":"</span><span class="nv">$http_referer",'</span>
-<a id="__codelineno-41-13" name="__codelineno-41-13" href="#__codelineno-41-13"></a><span class="w">    </span><span class="s">'"http_user_agent":"</span><span class="nv">$http_user_agent"'</span>
-<a id="__codelineno-41-14" name="__codelineno-41-14" href="#__codelineno-41-14"></a><span class="w">  </span><span class="s">'</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># /etc/nginx/conf.d/00-log-formats.conf</span>
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a><span class="c1"># escape=json was added in nginx 1.11.8</span>
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="k">log_format</span><span class="w"> </span><span class="s">json_combined</span><span class="w"> </span><span class="s">escape=json</span>
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="w">  </span><span class="s">'</span><span class="p">{</span><span class="kn">'</span>
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a><span class="w">    </span><span class="s">'"time_local":"</span><span class="nv">$time_local",'</span>
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="w">    </span><span class="s">'"remote_addr":"</span><span class="nv">$remote_addr",'</span>
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="w">    </span><span class="s">'"remote_user":"</span><span class="nv">$remote_user",'</span>
+<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a><span class="w">    </span><span class="s">'"request":"</span><span class="nv">$request",'</span>
+<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a><span class="w">    </span><span class="s">'"status":"</span><span class="nv">$status",'</span>
+<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a><span class="w">    </span><span class="s">'"body_bytes_sent":"</span><span class="nv">$body_bytes_sent",'</span>
+<a id="__codelineno-42-11" name="__codelineno-42-11" href="#__codelineno-42-11"></a><span class="w">    </span><span class="s">'"request_time":"</span><span class="nv">$request_time",'</span>
+<a id="__codelineno-42-12" name="__codelineno-42-12" href="#__codelineno-42-12"></a><span class="w">    </span><span class="s">'"http_referrer":"</span><span class="nv">$http_referer",'</span>
+<a id="__codelineno-42-13" name="__codelineno-42-13" href="#__codelineno-42-13"></a><span class="w">    </span><span class="s">'"http_user_agent":"</span><span class="nv">$http_user_agent"'</span>
+<a id="__codelineno-42-14" name="__codelineno-42-14" href="#__codelineno-42-14"></a><span class="w">  </span><span class="s">'</span><span class="err">}</span><span class="s">'</span><span class="p">;</span>
 </code></pre></div>
 <h4 id="specifying-a-read-timeout">Specifying a read timeout<a class="headerlink" href="#specifying-a-read-timeout" title="Permanent link">&para;</a></h4>
 <div class="admonition note">
@@ -6964,6 +7008,13 @@ These headers indicate the IP address of the original client making the request,
 <td><em><code>{nginx-log-root}/{app}-access.log</code></em></td>
 <td><code>--nginx-access-log-path</code>, <code>--nginx-global-access-log-path</code>, <code>--nginx-computed-access-log-path</code></td>
 <td>Path inside the nginx container where access logs are written</td>
+</tr>
+<tr>
+<td><code>allow-scripting</code></td>
+<td>app + global</td>
+<td><code>false</code></td>
+<td><code>--nginx-allow-scripting</code>, <code>--nginx-global-allow-scripting</code>, <code>--nginx-computed-allow-scripting</code></td>
+<td>When <code>true</code>, allows Lua and njs handlers in an app-supplied <code>nginx.conf.sigil</code></td>
 </tr>
 <tr>
 <td><code>bind-address-ipv4</code></td>
