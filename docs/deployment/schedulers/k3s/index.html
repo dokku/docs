@@ -7410,7 +7410,7 @@ The preview only covers the main app helm release (the release named after the a
 <p class="admonition-title">Warning</p>
 <p>A namespaced <code>Issuer</code> must exist in the same namespace as the app, as configured by the <code>namespace</code> property. cert-manager cannot reference an <code>Issuer</code> across namespaces.</p>
 </div>
-<p>Unlike the letsencrypt integration, no email property is required - setting <code>cert-issuer-name</code> is itself what enables https for the app. Certificates are requested for every domain attached to the app.</p>
+<p>Unlike the letsencrypt integration, no email property is required - setting <code>cert-issuer-name</code> is itself what enables https for the app. Certificates are requested for every domain attached to the app, and a domain that is listed more than once is only requested once.</p>
 <p>Both properties can also be set globally, which enables https for every app that has domains, no imported certificate, and no <code>letsencrypt-server false</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a>dokku<span class="w"> </span>scheduler-k3s:set<span class="w"> </span>--global<span class="w"> </span>cert-issuer-name<span class="w"> </span>acme-dns
 </code></pre></div>
