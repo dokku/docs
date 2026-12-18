@@ -5370,10 +5370,11 @@
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1">#   APP_ENV='prod' COMPILE_ASSETS='1'</span>
 </code></pre></div>
 <h2 id="importing-environment-variables">Importing environment variables<a class="headerlink" href="#importing-environment-variables" title="Permanent link">&para;</a></h2>
-<p>Environment variables can be imported from a file with the <code>config:import</code> command. Imported variables are merged into the existing environment. The file can be in <code>envfile</code> (default) or <code>json</code> format, and <code>-</code> reads it from stdin:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>config:import<span class="w"> </span>node-js-app<span class="w"> </span>./node-js-app.env
+<p>Environment variables can be imported with the <code>config:import</code> command. Imported variables are merged into the existing environment. The input can be in <code>envfile</code> (default) or <code>json</code> format, and <code>-</code> reads it from stdin:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>config:import<span class="w"> </span>node-js-app<span class="w"> </span>-<span class="w"> </span>&lt;<span class="w"> </span>node-js-app.env
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>dokku<span class="w"> </span>config:import<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>node-js-app<span class="w"> </span>-<span class="w"> </span>&lt;<span class="w"> </span>node-js-app.json
 </code></pre></div>
+<p>A file path is read on the Dokku server. File paths can be used by <code>root</code> on the server, for example <code>dokku config:import node-js-app /root/node-js-app.env</code>. Other users, including users running commands over ssh, can only use file paths within the app's directory (<code>/home/dokku/node-js-app</code> by default), and <code>config:import --global</code> only accepts file paths from <code>root</code>. In all other cases, pass the contents on stdin with <code>-</code>. The imported file is never modified, and lines that cannot be parsed or have invalid keys are skipped.</p>
 <h2 id="replacing-all-environment-variables">Replacing all environment variables<a class="headerlink" href="#replacing-all-environment-variables" title="Permanent link">&para;</a></h2>
 <div class="admonition tip">
 <p class="admonition-title">New</p>

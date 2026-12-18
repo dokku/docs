@@ -10151,7 +10151,7 @@
 </code></pre></div>
 <h3 id="certs-set"><code>certs-set</code><a class="headerlink" href="#certs-set" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Description: Installs an SSL cert/key pair onto an app and fires the <code>post-certs-update</code> and <code>post-domains-update</code> triggers. <code>$CRT_FILE</code> and <code>$KEY_FILE</code> must be paths to readable PEM-encoded files.</li>
+<li>Description: Installs an SSL cert/key pair onto an app and fires the <code>post-certs-update</code> and <code>post-domains-update</code> triggers. <code>$CRT_FILE</code> and <code>$KEY_FILE</code> must be paths to readable PEM-encoded files, holding a certificate and its matching private key. The trigger fails without changing the app's certificate otherwise.</li>
 <li>Invoked by:</li>
 <li>Arguments: <code>$APP $CRT_FILE $KEY_FILE</code></li>
 <li>Example:</li>

@@ -5522,6 +5522,10 @@
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cat<span class="w"> </span>yourdomain_com.crt<span class="w"> </span>yourdomain_com.ca-bundle<span class="w"> </span>&gt;<span class="w"> </span>server.crt
 </code></pre></div>
+<p>A certificate and key can also be added from files on the Dokku server. File paths can be used by <code>root</code> on the server. Other users, including users running commands over ssh, can only use file paths within the app's directory (<code>/home/dokku/node-js-app</code> by default), and should otherwise use the <code>tar</code> form above. <code>certs:update</code> accepts the same arguments.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dokku<span class="w"> </span>certs:add<span class="w"> </span>node-js-app<span class="w"> </span>/root/server.crt<span class="w"> </span>/root/server.key
+</code></pre></div>
+<p>The certificate must be a PEM-encoded certificate, and the key must be the matching unencrypted PEM-encoded private key. <code>certs:add</code> and <code>certs:update</code> fail without changing the app's certificate otherwise.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Archives passed to <code>certs:add</code> are validated before extraction to prevent path traversal and symlink escape attacks. Archives containing absolute paths, parent directory traversal entries, or symlinks pointing outside the extraction directory will be rejected.</p>
@@ -5541,8 +5545,8 @@
 <h3 id="showing-the-certificate">Showing the certificate<a class="headerlink" href="#showing-the-certificate" title="Permanent link">&para;</a></h3>
 <p>The <code>certs:show</code> command can be used to show your configured certs for an app. The show command can be used for example to export Let's Encrypt certificates
 after they've been generated. You can export it as follows:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dokku<span class="w"> </span>certs:show<span class="w"> </span>node-js-app<span class="w"> </span>crt<span class="w"> </span>&gt;<span class="w"> </span>server.crt
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dokku<span class="w"> </span>certs:show<span class="w"> </span>node-js-app<span class="w"> </span>key<span class="w"> </span>&gt;<span class="w"> </span>server.key
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>certs:show<span class="w"> </span>node-js-app<span class="w"> </span>crt<span class="w"> </span>&gt;<span class="w"> </span>server.crt
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>dokku<span class="w"> </span>certs:show<span class="w"> </span>node-js-app<span class="w"> </span>key<span class="w"> </span>&gt;<span class="w"> </span>server.key
 </code></pre></div>
 <h3 id="displaying-certificate-reports-for-an-app">Displaying certificate reports for an app<a class="headerlink" href="#displaying-certificate-reports-for-an-app" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
@@ -5553,32 +5557,32 @@ after they've been generated. You can export it as follows:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>certs:report
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>certs:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>=====&gt; node-js-app ssl information
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>       Ssl dir:                       /home/dokku/node-js-app/tls
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>       Ssl enabled:                   true
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>       Ssl expires at:                Oct  5 23:59:59 2019 GMT
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>       Ssl fingerprint:               9E:2F:0B:74:C3:5A:81:D6:4F:AA:12:38:E7:6B:90:5C:D1:47:2E:8A:B3:65:F9:0D:28:C4:71:AE:53:80:6F:12
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>       Ssl hostnames:                 *.node-js-app.org node-js-app.org
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>       Ssl issuer:                    C=GB, ST=Greater Manchester, L=Salford, O=COMODO CA Limited, CN=COMODO RSA Domain Validation Secure Server CA
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>       Ssl serial:                    2F4B8C1D6E9A0357B8C2D4E6F8091A2B
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>       Ssl starts at:                 Oct  5 00:00:00 2016 GMT
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>       Ssl subject:                   OU=Domain Control Validated; OU=PositiveSSL Wildcard; CN=*.node-js-app.org
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>       Ssl verified:                  self signed
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>=====&gt; python-app ssl information
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>       Ssl dir:                       /home/dokku/python-app/tls
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>       Ssl enabled:                   false
-<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>       Ssl expires at:
-<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>       Ssl fingerprint:
-<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>       Ssl hostnames:
-<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>       Ssl issuer:
-<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>       Ssl serial:
-<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>       Ssl starts at:
-<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>       Ssl subject:
-<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>       Ssl verified:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>=====&gt; node-js-app ssl information
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>       Ssl dir:                       /home/dokku/node-js-app/tls
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>       Ssl enabled:                   true
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>       Ssl expires at:                Oct  5 23:59:59 2019 GMT
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>       Ssl fingerprint:               9E:2F:0B:74:C3:5A:81:D6:4F:AA:12:38:E7:6B:90:5C:D1:47:2E:8A:B3:65:F9:0D:28:C4:71:AE:53:80:6F:12
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>       Ssl hostnames:                 *.node-js-app.org node-js-app.org
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>       Ssl issuer:                    C=GB, ST=Greater Manchester, L=Salford, O=COMODO CA Limited, CN=COMODO RSA Domain Validation Secure Server CA
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>       Ssl serial:                    2F4B8C1D6E9A0357B8C2D4E6F8091A2B
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>       Ssl starts at:                 Oct  5 00:00:00 2016 GMT
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>       Ssl subject:                   OU=Domain Control Validated; OU=PositiveSSL Wildcard; CN=*.node-js-app.org
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>       Ssl verified:                  self signed
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>=====&gt; python-app ssl information
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>       Ssl dir:                       /home/dokku/python-app/tls
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>       Ssl enabled:                   false
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>       Ssl expires at:
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>       Ssl fingerprint:
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>       Ssl hostnames:
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>       Ssl issuer:
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>       Ssl serial:
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>       Ssl starts at:
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>       Ssl subject:
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>       Ssl verified:
 </code></pre></div>
 </div>
 </div>
@@ -5587,27 +5591,27 @@ after they've been generated. You can export it as follows:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>certs:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>certs:report<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>=====&gt; node-js-app ssl information
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>       Ssl dir:                       /home/dokku/node-js-app/tls
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>       Ssl enabled:                   true
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>       Ssl expires at:                Oct  5 23:59:59 2019 GMT
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>       Ssl fingerprint:               9E:2F:0B:74:C3:5A:81:D6:4F:AA:12:38:E7:6B:90:5C:D1:47:2E:8A:B3:65:F9:0D:28:C4:71:AE:53:80:6F:12
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>       Ssl hostnames:                 *.dokku.org dokku.org
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>       Ssl issuer:                    C=GB, ST=Greater Manchester, L=Salford, O=COMODO CA Limited, CN=COMODO RSA Domain Validation Secure Server CA
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>       Ssl serial:                    2F4B8C1D6E9A0357B8C2D4E6F8091A2B
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>       Ssl starts at:                 Oct  5 00:00:00 2016 GMT
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>       Ssl subject:                   OU=Domain Control Validated; OU=PositiveSSL Wildcard; CN=*.dokku.org
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>       Ssl verified:                  self signed
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>=====&gt; node-js-app ssl information
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>       Ssl dir:                       /home/dokku/node-js-app/tls
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>       Ssl enabled:                   true
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>       Ssl expires at:                Oct  5 23:59:59 2019 GMT
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>       Ssl fingerprint:               9E:2F:0B:74:C3:5A:81:D6:4F:AA:12:38:E7:6B:90:5C:D1:47:2E:8A:B3:65:F9:0D:28:C4:71:AE:53:80:6F:12
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>       Ssl hostnames:                 *.dokku.org dokku.org
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>       Ssl issuer:                    C=GB, ST=Greater Manchester, L=Salford, O=COMODO CA Limited, CN=COMODO RSA Domain Validation Secure Server CA
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>       Ssl serial:                    2F4B8C1D6E9A0357B8C2D4E6F8091A2B
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>       Ssl starts at:                 Oct  5 00:00:00 2016 GMT
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>       Ssl subject:                   OU=Domain Control Validated; OU=PositiveSSL Wildcard; CN=*.dokku.org
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>       Ssl verified:                  self signed
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>You can pass flags which will output only the value of the specific information you want. For example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>certs:report<span class="w"> </span>node-js-app<span class="w"> </span>--ssl-enabled
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>certs:report<span class="w"> </span>node-js-app<span class="w"> </span>--ssl-enabled
 </code></pre></div>
 <h2 id="hsts-header">HSTS Header<a class="headerlink" href="#hsts-header" title="Permanent link">&para;</a></h2>
 <p>The <a href="https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security">HSTS header</a> is an HTTP header that can inform browsers that all requests to a given site should be made via HTTPS. Dokku enables this header by default for HTTPS requests.</p>
