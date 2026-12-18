@@ -3964,6 +3964,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#host-paths-outside-the-storage-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host paths outside the storage directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hostpath-volumes-on-k3s" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5551,6 +5562,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#host-paths-outside-the-storage-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host paths outside the storage directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hostpath-volumes-on-k3s" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5847,7 +5869,7 @@
 </ul>
 <p>Users deploying via Dockerfile will want to specify <code>--chown false</code> and manually <code>chown</code> the created directory if the user and/or group id  of the running process in the deployed container do not correspond to any of the above options.</p>
 <p>The <code>--chown</code> flag - whether on <code>storage:create</code> or <code>storage:ensure-directory</code> - only manages the default <code>/var/lib/dokku/data/storage/&lt;name&gt;</code> location. If a custom <code>&lt;path&gt;</code> is passed to <code>storage:create</code>, the chown call is refused and the operator must chown the path themselves.</p>
-<p>Setting ownership or permissions on, and removing, a directory in the default location is done by helpers that act on the storage directory recorded in <code>/etc/dokku/storage-directory</code> when the storage plugin is installed. After changing <code>DOKKU_LIB_PATH</code>, run <code>dokku plugin:install</code> to update it. If <code>/var/lib/dokku/data/storage</code> is itself a symlink, the recorded directory is its target. The helpers refuse a storage directory entry that is a symlink. To keep storage for an app on another disk, pass that path to <code>storage:create</code> instead of linking an entry under the default location.</p>
+<p>Setting ownership or permissions on, and removing, a directory in the default location is done by helpers that act on the storage directory recorded in <code>/etc/dokku/storage-directory</code> when the storage plugin is installed. After changing <code>DOKKU_LIB_PATH</code>, run <code>dokku plugin:install</code> to update it. If <code>/var/lib/dokku/data/storage</code> is itself a symlink, the recorded directory is its target. The helpers refuse a storage directory entry that is a symlink. To keep storage for an app on another disk, pass that path to <code>storage:create</code> as <code>root</code> on the Dokku server instead of linking an entry under the default location. See <a href="#host-paths-outside-the-storage-directory">Host paths outside the storage directory</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Failing to set the correct directory ownership may result in issues in persisting files written to the mounted storage directory.</p>
@@ -5993,9 +6015,10 @@
 <a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>dokku<span class="w"> </span>storage:mount<span class="w"> </span>node-js-app<span class="w"> </span>/var/lib/dokku/data/storage/node-js-app:/app/storage
 <a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>
 <a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="c1"># mount the docker volume into your container's /app/storage directory, relative to the container root (/)</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="c1"># docker volumes _must_ exist prior to usage.</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="c1"># docker volumes _must_ exist prior to usage, and can only be mounted by root on the Dokku server.</span>
 <a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>dokku<span class="w"> </span>storage:mount<span class="w"> </span>node-js-app<span class="w"> </span>some-docker-volume:/app/storage
 </code></pre></div>
+<p>Host paths other than a directory directly inside <code>/var/lib/dokku/data/storage</code>, and docker volumes, can only be mounted by <code>root</code> on the Dokku server. See <a href="#host-paths-outside-the-storage-directory">Host paths outside the storage directory</a>.</p>
 <p>In the first example, Dokku will then mount the shared contents of <code>/var/lib/dokku/data/storage/node-js-app</code> to <code>/app/storage</code> inside the container.  The mount point is <em>not</em> relative to your app's working directory, and is instead relative to the root (<code>/</code>) of the container. Mounts are only available for containers created via <code>run</code> and by the deploy process, and not during the build process. A mount is bound into every process type unless <code>--process-type</code> narrows it - see <a href="#scoping-a-mount-to-a-process-type">scoping a mount to a process type</a>. In addition, the host path is never auto-created by either Dokku or Docker, and should be an explicit path, not one relative to the current working directory.</p>
 <div class="admonition info">
 <p class="admonition-title">Info</p>
@@ -6186,6 +6209,20 @@
 <a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>dokku<span class="w"> </span>storage:destroy<span class="w"> </span>node-js-data<span class="w"> </span>--force
 </code></pre></div>
 <p><code>--destroy-host-dir</code> is docker-local only. On a k3s entry the underlying volume is already governed by the reclaim policy recorded on the entry, so passing the flag is an error.</p>
+<h3 id="host-paths-outside-the-storage-directory">Host paths outside the storage directory<a class="headerlink" href="#host-paths-outside-the-storage-directory" title="Permanent link">&para;</a></h3>
+<p>Mounting a host path gives an app's containers read and write access to it, as <code>root</code> through the Docker daemon. Unless the command is run by <code>root</code> on the Dokku server, <code>storage:create</code>, <code>storage:mount</code> and <code>storage:exec</code> only accept a host path that is a directory directly inside the storage directory (<code>/var/lib/dokku/data/storage</code> by default):</p>
+<ul>
+<li>The directory name may contain letters, numbers, <code>_</code>, <code>.</code> and <code>-</code>, and may not start with <code>.</code>.</li>
+<li>Deeper paths such as <code>/var/lib/dokku/data/storage/node-js-app/uploads</code> are refused, as is a directory that is a symlink.</li>
+<li>Docker volumes are refused.</li>
+<li>A directory in the storage directory may be used by more than one app, so any caller allowed to run these commands can mount a directory another app uses.</li>
+</ul>
+<p>Users running commands over ssh, including the default <code>dokku</code> user, are not <code>root</code>. To use another path, a docker volume or a symlinked directory, run the command as <code>root</code> on the Dokku server:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>sudo<span class="w"> </span>dokku<span class="w"> </span>storage:create<span class="w"> </span>node-js-data<span class="w"> </span>/mnt/data/node-js-app
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a>sudo<span class="w"> </span>dokku<span class="w"> </span>storage:mount<span class="w"> </span>node-js-app<span class="w"> </span>node-js-data<span class="w"> </span>--container-dir<span class="w"> </span>/app/storage
+</code></pre></div>
+<p>The same applies to mounting an existing storage entry by name, including the <code>legacy-&lt;hash&gt;</code> entries created from <code>host:container</code> mounts, and to <code>storage:exec</code>, when the entry's host path does not follow these rules. Re-declaring a mount that the app already has, with the same container path, process type, phases, subpath, read-only flag, volume options and chown option, is still allowed, so declarative tooling can keep converging an app's mounts. A mount created with the <code>:rw</code> option cannot be re-declared with <code>--replace</code>, which drops that option, but can be re-declared with <code>storage:mount &lt;app&gt; &lt;entry&gt; --container-dir &lt;path&gt; --volume-options rw</code>.</p>
+<p>Mounts created before this check was added keep working. Review them with <code>storage:list &lt;app&gt;</code> and <code>storage:list-entries</code>.</p>
 <h3 id="hostpath-volumes-on-k3s">HostPath volumes on k3s<a class="headerlink" href="#hostpath-volumes-on-k3s" title="Permanent link">&para;</a></h3>
 <p>A hostPath-backed entry on the <code>k3s</code> scheduler, created by passing a <code>&lt;path&gt;</code> without a <code>--storage-class-name</code>, stores its data in a directory on a single node. After a successful deploy of an app that mounts such an entry, Dokku pins its PersistentVolume to the node the app's running pods use, not counting pods started by <code>storage:exec</code>, by adding a required node affinity on <code>kubernetes.io/hostname</code>. Pods that mount the entry later, such as those moved by a node drain, are then only scheduled on that node instead of mounting an empty directory on another one. Only entries with the <code>ReadWriteOnce</code> or <code>ReadWriteOncePod</code> access mode are pinned. A <code>ReadWriteMany</code> or <code>ReadOnlyMany</code> entry is expected to use a path shared between nodes, such as a network mount present on every node, and is never pinned.</p>
 <p>An entry is pinned on the next deploy of an app that mounts it, so the data of an existing entry should be on the node its pods run on before that deploy. When the pods mounting the entry run on several nodes, or none of them are running, the PersistentVolume is left unpinned with a warning. The node affinity of a PersistentVolume cannot be changed once set: to move the data to another node, or before removing the node holding it with <code>scheduler-k3s:cluster:remove</code>, copy the data to the new node and recreate the entry. Unless <code>--force</code> is passed, <code>scheduler-k3s:cluster:remove</code> refuses to remove a node while a pod on it mounts a hostPath PersistentVolume that is not pinned, as that pod would start on another node with an empty directory, and while a bound hostPath PersistentVolume is pinned to the node alone by its <code>kubernetes.io/hostname</code> label or its <code>metadata.name</code> field, with the same single value naming the node in every term of its node affinity, as pods using it could not start on another node. A bound hostPath PersistentVolume that is not <code>ReadWriteMany</code> or <code>ReadOnlyMany</code> and whose node affinity lists the node among others, such as one created outside Dokku, is refused the same way, whether or not a pod mounts it, as its data may be on the node. A pod on the node that mounts a hostPath PersistentVolume whose node affinity does not name a single node, such as one that selects a custom node label, is refused the same way.</p>
@@ -6199,22 +6236,22 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="9:2"><input checked="checked" id="__tabbed_9_1" name="__tabbed_9" type="radio" /><input id="__tabbed_9_2" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="__tabbed_9_1">Shell</label><label for="__tabbed_9_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>dokku<span class="w"> </span>storage:report
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>dokku<span class="w"> </span>storage:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>=====&gt; node-js-app storage information
-<a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>       Storage build mounts:
-<a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>       Storage deploy mounts: -v /var/lib/dokku/data/storage/node-js-app:/app/storage
-<a id="__codelineno-46-4" name="__codelineno-46-4" href="#__codelineno-46-4"></a>       Storage run mounts:  -v /var/lib/dokku/data/storage/node-js-app:/app/storage
-<a id="__codelineno-46-5" name="__codelineno-46-5" href="#__codelineno-46-5"></a>=====&gt; python-sample storage information
-<a id="__codelineno-46-6" name="__codelineno-46-6" href="#__codelineno-46-6"></a>       Storage build mounts:
-<a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a>       Storage deploy mounts:
-<a id="__codelineno-46-8" name="__codelineno-46-8" href="#__codelineno-46-8"></a>       Storage run mounts:
-<a id="__codelineno-46-9" name="__codelineno-46-9" href="#__codelineno-46-9"></a>=====&gt; ruby-sample storage information
-<a id="__codelineno-46-10" name="__codelineno-46-10" href="#__codelineno-46-10"></a>       Storage build mounts:
-<a id="__codelineno-46-11" name="__codelineno-46-11" href="#__codelineno-46-11"></a>       Storage deploy mounts:
-<a id="__codelineno-46-12" name="__codelineno-46-12" href="#__codelineno-46-12"></a>       Storage run mounts:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>=====&gt; node-js-app storage information
+<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a>       Storage build mounts:
+<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a>       Storage deploy mounts: -v /var/lib/dokku/data/storage/node-js-app:/app/storage
+<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a>       Storage run mounts:  -v /var/lib/dokku/data/storage/node-js-app:/app/storage
+<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>=====&gt; python-sample storage information
+<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a>       Storage build mounts:
+<a id="__codelineno-47-7" name="__codelineno-47-7" href="#__codelineno-47-7"></a>       Storage deploy mounts:
+<a id="__codelineno-47-8" name="__codelineno-47-8" href="#__codelineno-47-8"></a>       Storage run mounts:
+<a id="__codelineno-47-9" name="__codelineno-47-9" href="#__codelineno-47-9"></a>=====&gt; ruby-sample storage information
+<a id="__codelineno-47-10" name="__codelineno-47-10" href="#__codelineno-47-10"></a>       Storage build mounts:
+<a id="__codelineno-47-11" name="__codelineno-47-11" href="#__codelineno-47-11"></a>       Storage deploy mounts:
+<a id="__codelineno-47-12" name="__codelineno-47-12" href="#__codelineno-47-12"></a>       Storage run mounts:
 </code></pre></div>
 </div>
 </div>
@@ -6223,73 +6260,73 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="10:2"><input checked="checked" id="__tabbed_10_1" name="__tabbed_10" type="radio" /><input id="__tabbed_10_2" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="__tabbed_10_1">Shell</label><label for="__tabbed_10_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a>=====&gt; node-js-app storage information
-<a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a>       Storage build mounts:
-<a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a>       Storage deploy mounts: -v /var/lib/dokku/data/storage/node-js-app:/app/storage
-<a id="__codelineno-48-4" name="__codelineno-48-4" href="#__codelineno-48-4"></a>       Storage run mounts:  -v /var/lib/dokku/data/storage/node-js-app:/app/storage
+<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>=====&gt; node-js-app storage information
+<a id="__codelineno-49-2" name="__codelineno-49-2" href="#__codelineno-49-2"></a>       Storage build mounts:
+<a id="__codelineno-49-3" name="__codelineno-49-3" href="#__codelineno-49-3"></a>       Storage deploy mounts: -v /var/lib/dokku/data/storage/node-js-app:/app/storage
+<a id="__codelineno-49-4" name="__codelineno-49-4" href="#__codelineno-49-4"></a>       Storage run mounts:  -v /var/lib/dokku/data/storage/node-js-app:/app/storage
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>You can pass flags which will output only the value of the specific information you want. For example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app<span class="w"> </span>--storage-deploy-mounts
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app<span class="w"> </span>--storage-deploy-mounts
 </code></pre></div>
 <p>In addition to the aggregated <code>Storage build/deploy/run mounts:</code> lines, the report emits one flat dotted key per attachment field, indexed from <code>1</code>. The key shape is <code>--storage-attachment.&lt;index&gt;.&lt;field&gt;</code> for each of <code>entry-name</code>, <code>host-path</code>, <code>container-path</code>, <code>phases</code>, <code>process-type</code>, <code>subpath</code>, <code>readonly</code>, <code>volume-options</code>, and <code>volume-chown</code>. Fields render as empty strings when unset, and attachments are ordered by lex-sort of the index (so <code>10</code> sorts before <code>2</code>):</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="11:2"><input checked="checked" id="__tabbed_11_1" name="__tabbed_11" type="radio" /><input id="__tabbed_11_2" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="__tabbed_11_1">Shell</label><label for="__tabbed_11_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a>dokku<span class="w"> </span>storage:create<span class="w"> </span>node-js-data
-<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a>dokku<span class="w"> </span>storage:mount<span class="w"> </span>node-js-app<span class="w"> </span>node-js-data<span class="w"> </span>--container-dir<span class="w"> </span>/app/storage<span class="w"> </span>--volume-options<span class="w"> </span>Z<span class="w"> </span>--volume-chown<span class="w"> </span>herokuish<span class="w"> </span>--volume-subpath<span class="w"> </span>uploads
-<a id="__codelineno-50-3" name="__codelineno-50-3" href="#__codelineno-50-3"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>dokku<span class="w"> </span>storage:create<span class="w"> </span>node-js-data
+<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>dokku<span class="w"> </span>storage:mount<span class="w"> </span>node-js-app<span class="w"> </span>node-js-data<span class="w"> </span>--container-dir<span class="w"> </span>/app/storage<span class="w"> </span>--volume-options<span class="w"> </span>Z<span class="w"> </span>--volume-chown<span class="w"> </span>herokuish<span class="w"> </span>--volume-subpath<span class="w"> </span>uploads
+<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a>=====&gt; node-js-app storage information
-<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a>       Storage attachment 1 container path:  /app/storage
-<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>       Storage attachment 1 entry name:      node-js-data
-<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a>       Storage attachment 1 host path:       /var/lib/dokku/data/storage/node-js-data
-<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a>       Storage attachment 1 phases:          deploy,run
-<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>       Storage attachment 1 process type:    _default_
-<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a>       Storage attachment 1 readonly:        false
-<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a>       Storage attachment 1 subpath:         uploads
-<a id="__codelineno-51-9" name="__codelineno-51-9" href="#__codelineno-51-9"></a>       Storage attachment 1 volume chown:    herokuish
-<a id="__codelineno-51-10" name="__codelineno-51-10" href="#__codelineno-51-10"></a>       Storage attachment 1 volume options:  Z
-<a id="__codelineno-51-11" name="__codelineno-51-11" href="#__codelineno-51-11"></a>       Storage build mounts:
-<a id="__codelineno-51-12" name="__codelineno-51-12" href="#__codelineno-51-12"></a>       Storage deploy mounts: -v /var/lib/dokku/data/storage/node-js-data:/app/storage:Z
-<a id="__codelineno-51-13" name="__codelineno-51-13" href="#__codelineno-51-13"></a>       Storage run mounts:  -v /var/lib/dokku/data/storage/node-js-data:/app/storage:Z
+<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>=====&gt; node-js-app storage information
+<a id="__codelineno-52-2" name="__codelineno-52-2" href="#__codelineno-52-2"></a>       Storage attachment 1 container path:  /app/storage
+<a id="__codelineno-52-3" name="__codelineno-52-3" href="#__codelineno-52-3"></a>       Storage attachment 1 entry name:      node-js-data
+<a id="__codelineno-52-4" name="__codelineno-52-4" href="#__codelineno-52-4"></a>       Storage attachment 1 host path:       /var/lib/dokku/data/storage/node-js-data
+<a id="__codelineno-52-5" name="__codelineno-52-5" href="#__codelineno-52-5"></a>       Storage attachment 1 phases:          deploy,run
+<a id="__codelineno-52-6" name="__codelineno-52-6" href="#__codelineno-52-6"></a>       Storage attachment 1 process type:    _default_
+<a id="__codelineno-52-7" name="__codelineno-52-7" href="#__codelineno-52-7"></a>       Storage attachment 1 readonly:        false
+<a id="__codelineno-52-8" name="__codelineno-52-8" href="#__codelineno-52-8"></a>       Storage attachment 1 subpath:         uploads
+<a id="__codelineno-52-9" name="__codelineno-52-9" href="#__codelineno-52-9"></a>       Storage attachment 1 volume chown:    herokuish
+<a id="__codelineno-52-10" name="__codelineno-52-10" href="#__codelineno-52-10"></a>       Storage attachment 1 volume options:  Z
+<a id="__codelineno-52-11" name="__codelineno-52-11" href="#__codelineno-52-11"></a>       Storage build mounts:
+<a id="__codelineno-52-12" name="__codelineno-52-12" href="#__codelineno-52-12"></a>       Storage deploy mounts: -v /var/lib/dokku/data/storage/node-js-data:/app/storage:Z
+<a id="__codelineno-52-13" name="__codelineno-52-13" href="#__codelineno-52-13"></a>       Storage run mounts:  -v /var/lib/dokku/data/storage/node-js-data:/app/storage:Z
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>The same keys are exposed in JSON output, both in the stripped (<code>attachment.1.volume-options</code>) and legacy (<code>storage-attachment.1.volume-options</code>) forms:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'. | with_entries(select(.key | startswith("attachment.")))'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'. | with_entries(select(.key | startswith("attachment.")))'</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a><span class="p">{</span>
-<a id="__codelineno-53-2" name="__codelineno-53-2" href="#__codelineno-53-2"></a><span class="w">  </span><span class="nt">"attachment.1.container-path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/app/storage"</span><span class="p">,</span>
-<a id="__codelineno-53-3" name="__codelineno-53-3" href="#__codelineno-53-3"></a><span class="w">  </span><span class="nt">"attachment.1.entry-name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node-js-data"</span><span class="p">,</span>
-<a id="__codelineno-53-4" name="__codelineno-53-4" href="#__codelineno-53-4"></a><span class="w">  </span><span class="nt">"attachment.1.host-path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/lib/dokku/data/storage/node-js-data"</span><span class="p">,</span>
-<a id="__codelineno-53-5" name="__codelineno-53-5" href="#__codelineno-53-5"></a><span class="w">  </span><span class="nt">"attachment.1.phases"</span><span class="p">:</span><span class="w"> </span><span class="s2">"deploy,run"</span><span class="p">,</span>
-<a id="__codelineno-53-6" name="__codelineno-53-6" href="#__codelineno-53-6"></a><span class="w">  </span><span class="nt">"attachment.1.process-type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"_default_"</span><span class="p">,</span>
-<a id="__codelineno-53-7" name="__codelineno-53-7" href="#__codelineno-53-7"></a><span class="w">  </span><span class="nt">"attachment.1.readonly"</span><span class="p">:</span><span class="w"> </span><span class="s2">"false"</span><span class="p">,</span>
-<a id="__codelineno-53-8" name="__codelineno-53-8" href="#__codelineno-53-8"></a><span class="w">  </span><span class="nt">"attachment.1.subpath"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uploads"</span><span class="p">,</span>
-<a id="__codelineno-53-9" name="__codelineno-53-9" href="#__codelineno-53-9"></a><span class="w">  </span><span class="nt">"attachment.1.volume-chown"</span><span class="p">:</span><span class="w"> </span><span class="s2">"herokuish"</span><span class="p">,</span>
-<a id="__codelineno-53-10" name="__codelineno-53-10" href="#__codelineno-53-10"></a><span class="w">  </span><span class="nt">"attachment.1.volume-options"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Z"</span>
-<a id="__codelineno-53-11" name="__codelineno-53-11" href="#__codelineno-53-11"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a><span class="p">{</span>
+<a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a><span class="w">  </span><span class="nt">"attachment.1.container-path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/app/storage"</span><span class="p">,</span>
+<a id="__codelineno-54-3" name="__codelineno-54-3" href="#__codelineno-54-3"></a><span class="w">  </span><span class="nt">"attachment.1.entry-name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"node-js-data"</span><span class="p">,</span>
+<a id="__codelineno-54-4" name="__codelineno-54-4" href="#__codelineno-54-4"></a><span class="w">  </span><span class="nt">"attachment.1.host-path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/lib/dokku/data/storage/node-js-data"</span><span class="p">,</span>
+<a id="__codelineno-54-5" name="__codelineno-54-5" href="#__codelineno-54-5"></a><span class="w">  </span><span class="nt">"attachment.1.phases"</span><span class="p">:</span><span class="w"> </span><span class="s2">"deploy,run"</span><span class="p">,</span>
+<a id="__codelineno-54-6" name="__codelineno-54-6" href="#__codelineno-54-6"></a><span class="w">  </span><span class="nt">"attachment.1.process-type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"_default_"</span><span class="p">,</span>
+<a id="__codelineno-54-7" name="__codelineno-54-7" href="#__codelineno-54-7"></a><span class="w">  </span><span class="nt">"attachment.1.readonly"</span><span class="p">:</span><span class="w"> </span><span class="s2">"false"</span><span class="p">,</span>
+<a id="__codelineno-54-8" name="__codelineno-54-8" href="#__codelineno-54-8"></a><span class="w">  </span><span class="nt">"attachment.1.subpath"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uploads"</span><span class="p">,</span>
+<a id="__codelineno-54-9" name="__codelineno-54-9" href="#__codelineno-54-9"></a><span class="w">  </span><span class="nt">"attachment.1.volume-chown"</span><span class="p">:</span><span class="w"> </span><span class="s2">"herokuish"</span><span class="p">,</span>
+<a id="__codelineno-54-10" name="__codelineno-54-10" href="#__codelineno-54-10"></a><span class="w">  </span><span class="nt">"attachment.1.volume-options"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Z"</span>
+<a id="__codelineno-54-11" name="__codelineno-54-11" href="#__codelineno-54-11"></a><span class="p">}</span>
 </code></pre></div>
 <p>Indices are assigned in stored order, so <code>storage:mount --replace</code> renumbers them: the attachments it leaves in place keep their relative order and the declared ones follow.</p>
 <p>A single attachment field can be fetched directly via the info-flag form:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="12:2"><input checked="checked" id="__tabbed_12_1" name="__tabbed_12" type="radio" /><input id="__tabbed_12_2" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="__tabbed_12_1">Shell</label><label for="__tabbed_12_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app<span class="w"> </span>--storage-attachment.1.volume-options
+<div class="highlight"><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>dokku<span class="w"> </span>storage:report<span class="w"> </span>node-js-app<span class="w"> </span>--storage-attachment.1.volume-options
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a>Z
+<div class="highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>Z
 </code></pre></div>
 </div>
 </div>
@@ -6305,8 +6342,9 @@
 <p>Your app may have services that are running in memory and need to be backed up locally (like a key store). Mount a non ephemeral storage mount will allow backups that are not lost when the app is shut down.</p>
 <h3 id="build-phase">Build phase<a class="headerlink" href="#build-phase" title="Permanent link">&para;</a></h3>
 <p>By default, Dokku will only bind storage mounts during the deploy and run phases. Under certain conditions, one might want to bind a storage mount during the build phase. This can be accomplished by using the <code>docker-options</code> plugin directly.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a>dokku<span class="w"> </span>docker-options:add<span class="w"> </span>node-js-app<span class="w"> </span>build<span class="w"> </span><span class="s2">"-v /tmp/python-test:/opt/test"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a>dokku<span class="w"> </span>docker-options:add<span class="w"> </span>node-js-app<span class="w"> </span>build<span class="w"> </span><span class="s2">"-v /tmp/python-test:/opt/test"</span>
 </code></pre></div>
+<p>Bind mounts added with <code>docker-options:add</code> can only be added by <code>root</code> on the Dokku server. See <a href="../docker-options/#options-that-require-root">Options that require root</a>.</p>
 <p>You cannot use mounted volumes during the build phase of a Dockerfile deploy. This is because Docker does not support volumes when executing <code>docker build</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>

@@ -3785,6 +3785,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#options-that-require-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options that require root
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5373,6 +5384,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#options-that-require-root" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options that require root
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5598,6 +5620,27 @@ The <code>run</code> phase does <em>not</em> correspond 1-to-1 to <code>docker r
 </code></pre></div>
 <h4 id="mounting-volumes-and-host-directories">Mounting volumes and host directories<a class="headerlink" href="#mounting-volumes-and-host-directories" title="Permanent link">&para;</a></h4>
 <p>Docker supports volume and host directory mounting via the <code>-v</code> or <code>--volume</code> flags. In order to simplify usage, Dokku provides a <code>storage</code> plugin as an abstraction to interact with persistent storage. In most cases, the Dokku project recommends using the persistent storage plugin over directly manipulating docker options at different phases. See the <a href="../persistent-storage/">persistent storage documentation</a> for more information on how to attach persistent storage to your app.</p>
+<p>Bind mounts and docker volumes added with <code>-v</code> or <code>--volume</code> can only be added by <code>root</code> on the Dokku server. Anonymous volumes, given as a single container path such as <code>-v /data</code>, can be added by any caller.</p>
+<h4 id="options-that-require-root">Options that require root<a class="headerlink" href="#options-that-require-root" title="Permanent link">&para;</a></h4>
+<p>Some options give an app's containers or builds access to the Dokku host, such as its files, devices, namespaces or Docker socket. Unless <code>docker-options:add</code> is run by <code>root</code> on the Dokku server, it refuses these options for every phase. Users running commands over ssh, including the default <code>dokku</code> user, are not <code>root</code>, and should run the command with <code>sudo dokku docker-options:add ...</code> on the server instead.</p>
+<p>The following options are refused in any form, including <code>--option=value</code> and bundled single-letter flags such as <code>-tv /:/host</code>:</p>
+<ul>
+<li><code>--allow</code>, <code>--cap-add</code>, <code>--cgroup-parent</code>, <code>--cidfile</code>, <code>--device</code> and every option starting with <code>--device</code>, <code>--env-file</code>, <code>--label-file</code>, <code>--mount</code>, <code>--privileged</code>, <code>--runtime</code>, <code>--secret</code>, <code>--ssh</code>, <code>--use-api-socket</code>, <code>--volume-driver</code> and <code>--volumes-from</code></li>
+<li>the <code>pack</code> options <code>--lifecycle-image</code>, <code>--trust-builder</code>, <code>--trust-extra-buildpacks</code> and <code>--userns-host</code></li>
+</ul>
+<p>The following options are refused for some values:</p>
+<ul>
+<li><code>-v</code> and <code>--volume</code>: any value containing <code>:</code>, such as a bind mount or a named volume.</li>
+<li><code>--network</code> and <code>--net</code>: <code>host</code> or <code>container:&lt;name&gt;</code>, including as the <code>name=</code> field of the <code>--network name=&lt;network&gt;,alias=&lt;alias&gt;</code> form.</li>
+<li><code>--ipc</code> and <code>--pid</code>: <code>host</code> or <code>container:&lt;name&gt;</code>.</li>
+<li><code>--uts</code>, <code>--userns</code> and <code>--cgroupns</code>: <code>host</code>.</li>
+<li><code>--security-opt</code>: any value other than <code>no-new-privileges</code>, <code>no-new-privileges:true</code> or <code>no-new-privileges=true</code>.</li>
+<li><code>--cache-to</code> and <code>--cache-from</code>: <code>type=local</code>.</li>
+<li>the <code>pack</code> option <code>--cache</code>: <code>format=bind</code>, or <code>format=volume</code> with a <code>name</code>.</li>
+<li><code>--buildpack</code>, <code>-b</code>, <code>--pre-buildpack</code>, <code>--post-buildpack</code> and <code>--extension</code>: a value starting with <code>/</code>, <code>~</code> or <code>file:</code>, or with a <code>..</code> path segment. The <code>nixpacks</code> builder reads <code>-b</code> as <code>--build-cmd</code>, so a build command starting with an absolute path must use <code>--build-cmd</code> or be added by <code>root</code>.</li>
+</ul>
+<p>An option that is checked by value is also refused when its value is not part of the same option, such as <code>docker-options:add node-js-app deploy "--network"</code>, and a value that cannot be parsed is refused.</p>
+<p>Options added before this check was added keep working. Review them with <code>docker-options:report &lt;app&gt;</code>, and remove them with <code>docker-options:remove</code>.</p>
 <h3 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h3>
 <h4 id="add-docker-options">Add Docker options<a class="headerlink" href="#add-docker-options" title="Permanent link">&para;</a></h4>
 <p>To add a docker option to an app, use the <code>docker-options:add</code> command. This takes an app name, a comma-separated list of phases, and the docker-option to add.</p>
@@ -5763,6 +5806,7 @@ The <code>run</code> phase does <em>not</em> correspond 1-to-1 to <code>docker r
 <p>Multiple <code>--process</code> flags can be combined to apply the same option to several process types in one call:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>dokku<span class="w"> </span>docker-options:add<span class="w"> </span>--process<span class="w"> </span>web<span class="w"> </span>--process<span class="w"> </span>api<span class="w"> </span>node-js-app<span class="w"> </span>deploy<span class="w"> </span><span class="s2">"-v /shared:/shared"</span>
 </code></pre></div>
+<p>As this example adds a bind mount, it must be run by <code>root</code> on the Dokku server. See <a href="#options-that-require-root">Options that require root</a>.</p>
 <p>If <code>--process</code> names a process type that is not currently declared in the app's <code>Procfile</code>, the command succeeds but emits a warning. This allows configuring options ahead of a deploy that adds the new process type.</p>
 <p>The <code>_default_</code> value is reserved internally and cannot be passed to <code>--process</code>. Process type names must contain only letters, numbers, dashes and underscores, and be at most 63 characters long.</p>
 <h4 id="removing-and-clearing-process-specific-options">Removing and clearing process-specific options<a class="headerlink" href="#removing-and-clearing-process-specific-options" title="Permanent link">&para;</a></h4>
