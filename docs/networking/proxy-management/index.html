@@ -6032,7 +6032,7 @@
 <ul>
 <li><strong>nginx</strong>: route changes take effect immediately on the next <code>proxy-build-config</code> reload (which <code>proxy:route:*</code> invokes automatically).</li>
 <li><strong>traefik</strong>, <strong>caddy</strong>, and <strong>openresty</strong>: routes are applied via Docker labels on the target containers. Containers must be recreated for new or removed labels to take effect. The command prints a notice instructing you to run <code>dokku ps:rebuild &lt;app&gt;</code> to recreate containers.</li>
-<li><strong>k3s</strong>: route changes take effect on the next deploy when the chart is re-rendered.</li>
+<li><strong>k3s</strong>: route changes take effect on the next deploy when the chart is re-rendered. The Gateway API ingress classes do not accept every route path. See the <a href="../../deployment/schedulers/k3s/#switching-the-ingress-class">k3s scheduler documentation</a>.</li>
 <li><strong>haproxy</strong>: routes are stored but inert under this backend. They activate automatically if you switch to a rendering backend (<code>nginx</code>, <code>traefik</code>, <code>caddy</code>, <code>openresty</code>, or <code>k3s</code>).</li>
 <li><strong>WebSocket</strong> traffic is forwarded transparently on <code>nginx</code>, <code>traefik</code>, <code>caddy</code>, and <code>k3s</code> backends - no additional configuration is required.</li>
 <li>A route to a process that is scaled to <code>0</code> will resolve to no upstream until the process is scaled up (<code>dokku ps:scale &lt;app&gt; &lt;process&gt;=1</code>). <code>proxy:route:set</code> warns when this is the case.</li>
