@@ -3496,6 +3496,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#binding-the-caddy-ports-to-specific-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Binding the Caddy ports to specific addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#domain-redirects" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5489,6 +5500,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#binding-the-caddy-ports-to-specific-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Binding the Caddy ports to specific addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#domain-redirects" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5852,6 +5874,15 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>log-level<span class="w"> </span>DEBUG
 </code></pre></div>
 <p>After modifying,  the Caddy container will need to be restarted.</p>
+<h3 id="binding-the-caddy-ports-to-specific-addresses">Binding the Caddy ports to specific addresses<a class="headerlink" href="#binding-the-caddy-ports-to-specific-addresses" title="Permanent link">&para;</a></h3>
+<p>By default, the Caddy container publishes port <code>80</code>, and port <code>443</code> when letsencrypt is enabled, on every host address. To publish them on specific host addresses only, set the <code>publish-addresses</code> property with the <code>--global</code> flag to an IP address or a comma-separated list of IP addresses with no spaces:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>publish-addresses<span class="w"> </span><span class="m">127</span>.0.0.1,10.0.0.2
+</code></pre></div>
+<p>This avoids conflicts with other services on the host that listen on the same port on a single address. Linux refuses a wildcard bind such as <code>0.0.0.0:443</code> while another process listens on, for example, <code>127.0.0.2:443</code>, but publishing on <code>127.0.0.1:443</code> or <code>10.0.0.2:443</code> succeeds. IPv6 addresses are supported.</p>
+<p>Unset the property to publish on every host address again:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>publish-addresses
+</code></pre></div>
+<p>After modifying, the Caddy container will need to be restarted.</p>
 <h3 id="domain-redirects">Domain redirects<a class="headerlink" href="#domain-redirects" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
 <p class="admonition-title">New</p>
@@ -5863,84 +5894,57 @@
 <p>Refer to the upstream <a href="https://github.com/lucaslorentz/caddy-docker-proxy">caddy-docker-proxy</a> documentation for more information on what labels are available.</p>
 <h4 id="adding-a-label">Adding a label<a class="headerlink" href="#adding-a-label" title="Permanent link">&para;</a></h4>
 <p>To add a custom container label to an app, use the <code>caddy:labels:add</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>caddy:labels:add<span class="w"> </span>node-js-app<span class="w"> </span>caddy.header<span class="w"> </span><span class="s2">"X-Frame-Options DENY"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>caddy:labels:add<span class="w"> </span>node-js-app<span class="w"> </span>caddy.header<span class="w"> </span><span class="s2">"X-Frame-Options DENY"</span>
 </code></pre></div>
 <p>This will add the label <code>caddy.header=X-Frame-Options DENY</code> to the app's containers. After adding a label, you will need to rebuild or redeploy the app for the label to be applied to running containers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>Label names must start with <code>caddy.</code> and may only contain letters, numbers, <code>.</code>, <code>_</code>, <code>@</code>, <code>/</code> and <code>-</code>. The <code>caddy</code> and <code>caddy_&lt;n&gt;</code> labels are refused, as the app's site addresses are set from its domains and redirects. Labels may not use the <code>root</code>, <code>file_server</code>, <code>import</code>, <code>templates</code>, <code>fs</code> or <code>php_fastcgi</code> directives, in any part of the label name and with or without an <code>_&lt;n&gt;</code> suffix or <code>&lt;n&gt;_</code> order prefix, as they serve or read files inside the Caddy container. Label values may not contain single quotes, control characters such as newlines, or a <code>unix/</code> socket address. Custom labels are only applied when the app has a Caddy site label. A deploy fails if a stored label does not follow these rules. The error names the label to remove with <code>caddy:labels:remove</code>.</p>
 <p>Labels whose names start with <code>caddy</code>, <code>traefik.</code>, <code>haproxy.</code> or <code>openresty.</code> that are set on the app's image, such as with a Dockerfile <code>LABEL</code> instruction or inherited from a base image, are checked against the same rules when the app is released, and the deploy fails if one does not follow them.</p>
 <h4 id="removing-a-label">Removing a label<a class="headerlink" href="#removing-a-label" title="Permanent link">&para;</a></h4>
 <p>To remove a custom container label from an app, use the <code>caddy:labels:remove</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>caddy:labels:remove<span class="w"> </span>node-js-app<span class="w"> </span>caddy.header
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>dokku<span class="w"> </span>caddy:labels:remove<span class="w"> </span>node-js-app<span class="w"> </span>caddy.header
 </code></pre></div>
 <p>This will remove the specified label from the app. After removing a label, you will need to rebuild or redeploy the app for the change to be applied to running containers.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>ps:rebuild<span class="w"> </span>node-js-app
 </code></pre></div>
 <h4 id="showing-labels">Showing labels<a class="headerlink" href="#showing-labels" title="Permanent link">&para;</a></h4>
 <p>To view all custom container labels for an app, use the <code>caddy:labels:show</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>dokku<span class="w"> </span>caddy:labels:show<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>caddy:labels:show<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>To view a specific label value, provide the label name:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>caddy:labels:show<span class="w"> </span>node-js-app<span class="w"> </span>caddy.directive
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>caddy:labels:show<span class="w"> </span>node-js-app<span class="w"> </span>caddy.directive
 </code></pre></div>
 <h3 id="ssl-configuration">SSL Configuration<a class="headerlink" href="#ssl-configuration" title="Permanent link">&para;</a></h3>
 <p>The caddy plugin only supports automatic ssl certificates from its letsencrypt integration. Managed certificates provided by the <code>certs</code> plugin are ignored.</p>
 <h4 id="enabling-letsencrypt-integration">Enabling letsencrypt integration<a class="headerlink" href="#enabling-letsencrypt-integration" title="Permanent link">&para;</a></h4>
 <p>By default, letsencrypt is disabled and https port mappings are ignored. To enable, set the <code>letsencrypt-email</code> property with the <code>--global</code> flag:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-email<span class="w"> </span>automated@dokku.sh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-email<span class="w"> </span>automated@dokku.sh
 </code></pre></div>
 <p>After enabling, the Caddy container will need to be restarted and apps will need to be rebuilt. All http requests will then be redirected to https.</p>
 <h4 id="customizing-the-letsencrypt-server">Customizing the letsencrypt server<a class="headerlink" href="#customizing-the-letsencrypt-server" title="Permanent link">&para;</a></h4>
 <p>The letsencrypt integration is set to the production letsencrypt server by default. To change this, set the <code>letsencrypt-server</code> property with the <code>--global</code> flag:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-server<span class="w"> </span>https://acme-staging-v02.api.letsencrypt.org/directory
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>letsencrypt-server<span class="w"> </span>https://acme-staging-v02.api.letsencrypt.org/directory
 </code></pre></div>
 <p>After enabling, the Caddy container will need to be restarted and apps will need to be rebuilt to retrieve certificates from the new server.</p>
 <h3 id="using-caddys-internal-tls-server">Using Caddy's Internal TLS server<a class="headerlink" href="#using-caddys-internal-tls-server" title="Permanent link">&para;</a></h3>
 <p>To switch to Caddy's internal TLS server for certificate provisioning, set the <code>tls-internal</code> property.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>node-js-app<span class="w"> </span>tls-internal<span class="w"> </span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>node-js-app<span class="w"> </span>tls-internal<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 <p>As Caddy only serves https when the <code>letsencrypt-email</code> property is set, the internal TLS server is only used for apps when that property is also set. Apps will need to be rebuilt after changing this property.</p>
 <p>The default value may also be configured globally with the <code>--global</code> flag. Per-app values take precedence over the global value when set.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>tls-internal<span class="w"> </span><span class="nb">true</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>tls-internal<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
 <p>Both the per-app and the global value may be unset by setting a blank value.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>node-js-app<span class="w"> </span>tls-internal
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>tls-internal
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>node-js-app<span class="w"> </span>tls-internal
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>dokku<span class="w"> </span>caddy:set<span class="w"> </span>--global<span class="w"> </span>tls-internal
 </code></pre></div>
 <h2 id="displaying-caddy-reports-for-an-app">Displaying Caddy reports for an app<a class="headerlink" href="#displaying-caddy-reports-for-an-app" title="Permanent link">&para;</a></h2>
 <p>You can get a report about the app's Caddy config using the <code>caddy:report</code> command:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>caddy:report
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>=====&gt; node-js-app caddy information
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>       Caddy computed image:             lucaslorentz/caddy-docker-proxy:2.7
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>       Caddy computed letsencrypt email:
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>       Caddy computed letsencrypt server: https://acme-v02.api.letsencrypt.org/directory
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>       Caddy computed log level:         ERROR
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>       Caddy computed polling interval:  5s
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>       Caddy computed tls internal:      false
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>       Caddy global image:
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>       Caddy global letsencrypt email:
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>       Caddy global letsencrypt server:
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>       Caddy global log level:
-<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>       Caddy global polling interval:
-<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>       Caddy global tls internal:
-<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>       Caddy tls internal:
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>The <code>global-&lt;prop&gt;</code> keys hold the raw global value and are empty when nothing has been set globally. The <code>computed-&lt;prop&gt;</code> keys hold the effective value used at deploy time, falling back to the global value (where one has been set) and then to the built-in default. The bare <code>tls-internal</code> key holds the raw per-app value.</p>
-<p>You can run the command for a specific app also.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>caddy:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>caddy:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -5950,20 +5954,51 @@
 <a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>       Caddy computed letsencrypt server: https://acme-v02.api.letsencrypt.org/directory
 <a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>       Caddy computed log level:         ERROR
 <a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>       Caddy computed polling interval:  5s
-<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>       Caddy computed tls internal:      false
-<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>       Caddy global image:
-<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>       Caddy global letsencrypt email:
-<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>       Caddy global letsencrypt server:
-<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>       Caddy global log level:
-<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>       Caddy global polling interval:
-<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>       Caddy global tls internal:
-<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>       Caddy tls internal:
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>       Caddy computed publish addresses:
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>       Caddy computed tls internal:      false
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>       Caddy global image:
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>       Caddy global letsencrypt email:
+<a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>       Caddy global letsencrypt server:
+<a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a>       Caddy global log level:
+<a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a>       Caddy global polling interval:
+<a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>       Caddy global publish addresses:
+<a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a>       Caddy global tls internal:
+<a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a>       Caddy tls internal:
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The <code>global-&lt;prop&gt;</code> keys hold the raw global value and are empty when nothing has been set globally. The <code>computed-&lt;prop&gt;</code> keys hold the effective value used at deploy time, falling back to the global value (where one has been set) and then to the built-in default. The bare <code>tls-internal</code> key holds the raw per-app value.</p>
+<p>You can run the command for a specific app also.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>dokku<span class="w"> </span>caddy:report<span class="w"> </span>node-js-app
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>=====&gt; node-js-app caddy information
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>       Caddy computed image:             lucaslorentz/caddy-docker-proxy:2.7
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>       Caddy computed letsencrypt email:
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a>       Caddy computed letsencrypt server: https://acme-v02.api.letsencrypt.org/directory
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>       Caddy computed log level:         ERROR
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a>       Caddy computed polling interval:  5s
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a>       Caddy computed publish addresses:
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>       Caddy computed tls internal:      false
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a>       Caddy global image:
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>       Caddy global letsencrypt email:
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>       Caddy global letsencrypt server:
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a>       Caddy global log level:
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>       Caddy global polling interval:
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>       Caddy global publish addresses:
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>       Caddy global tls internal:
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>       Caddy tls internal:
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>You can pass flags which will output only the value of the specific information you want. For example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>dokku<span class="w"> </span>caddy:report<span class="w"> </span>node-js-app<span class="w"> </span>--caddy-computed-image
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>dokku<span class="w"> </span>caddy:report<span class="w"> </span>node-js-app<span class="w"> </span>--caddy-computed-image
 </code></pre></div>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <h3 id="settable-properties">Settable properties<a class="headerlink" href="#settable-properties" title="Permanent link">&para;</a></h3>
@@ -6005,6 +6040,13 @@
 <td><code>ERROR</code></td>
 <td><code>--caddy-global-log-level</code>, <code>--caddy-computed-log-level</code></td>
 <td>Caddy log level</td>
+</tr>
+<tr>
+<td><code>publish-addresses</code></td>
+<td>global only</td>
+<td>none</td>
+<td><code>--caddy-global-publish-addresses</code>, <code>--caddy-computed-publish-addresses</code></td>
+<td>Comma-separated host IP addresses the Caddy container's ports are published on; empty publishes on every host address</td>
 </tr>
 <tr>
 <td><code>polling-interval</code></td>
