@@ -2398,6 +2398,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#source-control-information-in-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source control information in images
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5273,6 +5284,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#source-control-information-in-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source control information in images
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5444,6 +5466,9 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>builder:set<span class="w"> </span>node-js-app<span class="w"> </span>skip-cleanup
 </code></pre></div>
 <p>For backwards compatibility with bootstrap-time configuration, the <code>DOKKU_SKIP_CLEANUP</code> environment variable in <code>/etc/environment</code> or <code>~dokku/.dokkurc/*</code> is still honored when the <code>skip-cleanup</code> property is unset. The property is the canonical interface and takes precedence when set.</p>
+<h4 id="source-control-information-in-images">Source control information in images<a class="headerlink" href="#source-control-information-in-images" title="Permanent link">&para;</a></h4>
+<p>Builds do not record the commit or remote of the build directory in the image. Dokku sets <code>BUILDX_GIT_INFO=false</code> and <code>BUILDX_GIT_LABELS=false</code> for every command, and neither can be changed from <code>/etc/default/dokku</code>, <code>~dokku/.dokkurc</code> or the app config.</p>
+<p>The deployed commit is available to the app in the environment variable named by <a href="../../methods/git/#configuring-the-git_rev-environment-variable"><code>git:set rev-env-var</code></a>, <code>GIT_REV</code> by default.</p>
 <h3 id="displaying-builder-reports-for-an-app">Displaying builder reports for an app<a class="headerlink" href="#displaying-builder-reports-for-an-app" title="Permanent link">&para;</a></h3>
 <p>You can get a report about the app's builder status using the <code>builder:report</code> command:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>

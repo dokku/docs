@@ -5571,14 +5571,14 @@
 <p>App and global config is the environment of an app's containers. Dokku never loads it into its own shell, and never places the following names in the environment of a process it runs on the host, such as <code>docker</code>, <code>pack</code>, <code>nixpacks</code>, <code>railpack</code> or <code>sigil</code>:</p>
 <ul>
 <li><code>PATH</code>, <code>HOME</code>, <code>ENV</code>, <code>IFS</code>, <code>PS4</code>, <code>SHELLOPTS</code>, <code>BASHOPTS</code>, <code>CDPATH</code>, <code>GLOBIGNORE</code> and <code>SHELL</code></li>
-<li>any name starting with <code>BASH_</code>, <code>BUILDKIT_</code>, <code>DOCKER_</code>, <code>DOKKU_</code>, <code>GIT_</code>, <code>LD_</code>, <code>PLUGIN_</code> or <code>SIGIL_</code></li>
+<li>any name starting with <code>BASH_</code>, <code>BUILDKIT_</code>, <code>BUILDX_</code>, <code>DOCKER_</code>, <code>DOKKU_</code>, <code>GIT_</code>, <code>LD_</code>, <code>PLUGIN_</code> or <code>SIGIL_</code></li>
 </ul>
 <p>These names can still be set with <code>config:set</code>, and are still passed to the app's containers, with their value given inline to <code>docker container create</code>. A value for one of these names that spans several lines is skipped with a warning, as it cannot be passed inline.</p>
 <p>Because they never reach the host environment:</p>
 <ul>
 <li>Build options that take their value from the app config, such as a value-less <code>--build-arg KEY</code> for the <code>dockerfile</code> builder or <code>--env KEY</code> for the <code>nixpacks</code>, <code>railpack</code> and <code>pack</code> builders, cannot use these names. Give the value inline instead, as in <code>--build-arg KEY=VALUE</code>.</li>
 <li>These names are not available to <code>nginx.conf.sigil</code> or <code>CHECKS</code> templates.</li>
-<li>Setting one of them with <code>config:set</code> does not change how Dokku itself runs. Settings for Dokku and the tools it runs, such as <code>DOCKER_BUILDKIT</code>, <code>BUILDKIT_PROGRESS</code>, <code>DOKKU_CNB_BUILDER</code> or <code>DOKKU_IMAGE</code>, belong in <code>/etc/default/dokku</code> or <code>~dokku/.dokkurc</code>.</li>
+<li>Setting one of them with <code>config:set</code> does not change how Dokku itself runs. Settings for Dokku and the tools it runs, such as <code>DOCKER_BUILDKIT</code>, <code>BUILDKIT_PROGRESS</code>, <code>DOKKU_CNB_BUILDER</code> or <code>DOKKU_IMAGE</code>, belong in <code>/etc/default/dokku</code> or <code>~dokku/.dokkurc</code>. The exception is <code>BUILDX_GIT_INFO</code> and <code>BUILDX_GIT_LABELS</code>: Dokku sets both to <code>false</code> for every command after reading <code>/etc/default/dokku</code> and <code>~dokku/.dokkurc</code>, so they cannot be turned on. See <a href="../../deployment/builders/builder-management/#source-control-information-in-images">source control information in images</a>.</li>
 </ul>
 <p>Plugin triggers do not receive the app config in their environment. A plugin that needs a config value reads it with the <code>config-get</code> trigger or <code>config_get</code>.</p>
 <h2 id="forwarding-environment-variables">Forwarding environment variables<a class="headerlink" href="#forwarding-environment-variables" title="Permanent link">&para;</a></h2>
