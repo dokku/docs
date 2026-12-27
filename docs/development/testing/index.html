@@ -4367,6 +4367,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#testing-k3s-upgrades-from-an-existing-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing k3s upgrades from an existing cluster
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#executing-a-single-test" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5268,6 +5279,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#testing-k3s-upgrades-from-an-existing-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing k3s upgrades from an existing cluster
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#executing-a-single-test" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5389,6 +5411,16 @@
 <p>It is also possible to target multiple test suites at a time.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>bats<span class="w"> </span>tests/unit/apps_1.bats<span class="w"> </span>tests/unit/certs.bats
 </code></pre></div>
+<h4 id="testing-k3s-upgrades-from-an-existing-cluster">Testing k3s upgrades from an existing cluster<a class="headerlink" href="#testing-k3s-upgrades-from-an-existing-cluster" title="Permanent link">&para;</a></h4>
+<p>The file <code>tests/unit/scheduler-k3s-upgrade-matrix.json</code> lists cluster states that <code>scheduler-k3s:upgrade</code> is tested from. Each entry has the following fields:</p>
+<ul>
+<li><code>name</code>: a unique name for the entry</li>
+<li><code>k3s_version</code>: the k3s release the cluster starts at</li>
+<li><code>ingress_class</code>: the ingress class of the cluster</li>
+<li><code>letsencrypt_email_stag</code>: the email used to create the <code>cluster-issuers</code> release</li>
+<li><code>releases</code>: the installed charts, in install order, with their <code>release_name</code>, <code>namespace</code> and <code>version</code>. The optional <code>set</code> map holds extra helm values needed to install that version.</li>
+</ul>
+<p>The <code>TestUpgradeMatrix</code> Go test checks the planned chart upgrades of every entry. An upgrade of a real cluster is tested by a bats file per entry, named <code>tests/unit/scheduler-k3s-upgrade-matrix-N.bats</code>. To test another cluster state, add an entry and a matching bats file. These bats files have a longer time limit in CI, as they upgrade through several k3s releases.</p>
 <h4 id="executing-a-single-test">Executing a single test<a class="headerlink" href="#executing-a-single-test" title="Permanent link">&para;</a></h4>
 <p>In order to increase testing velocity, a wrapper script around Bats is available that can be used to run a single test case within a suite.</p>
 <p>Tests within a suite may be listed by specifying the suite as a parameter to <code>bats</code>.</p>
