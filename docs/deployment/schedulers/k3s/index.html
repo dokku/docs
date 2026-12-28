@@ -7996,7 +7996,7 @@ Users with older installations will need to manually install Keda.</p>
 <p>Kernel sysctls fall into two categories, and which one a sysctl belongs to determines how it must be set.</p>
 <p>The kernel maintains a per-namespace copy of <code>net.*</code> (network namespace) as well as <code>kernel.shm*</code>, <code>kernel.msg*</code>, <code>kernel.sem</code>, and <code>fs.mqueue.*</code> (IPC namespace). These can be set on a single app's pods. Every other sysctl - including all of <code>vm.*</code>, and therefore <code>vm.max_map_count</code> - holds a single value shared by the entire machine, so it cannot be scoped to a pod and must be applied to the node itself.</p>
 <h4 id="namespaced-sysctls">Namespaced sysctls<a class="headerlink" href="#namespaced-sysctls" title="Permanent link">&para;</a></h4>
-<p>Namespaced sysctls are set with the <code>docker-options</code> plugin, and are translated into the pod's <code>securityContext.sysctls</code>. A <code>ps:restart</code> is required to apply them.</p>
+<p>Namespaced sysctls are set with the <code>docker-options</code> plugin, and are translated into the pod's <code>securityContext.sysctls</code>. A <code>ps:restart</code> is required to apply them. Pass <code>--process</code> to <code>docker-options:add</code> to set a sysctl on a single process type.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-112-1" name="__codelineno-112-1" href="#__codelineno-112-1"></a>dokku<span class="w"> </span>docker-options:add<span class="w"> </span>node-js-app<span class="w"> </span>deploy<span class="w"> </span><span class="s2">"--sysctl net.ipv4.ip_unprivileged_port_start=1024"</span>
 </code></pre></div>
 <p>Passing a non-namespaced sysctl this way fails the deploy rather than silently dropping the value, since it provably cannot take effect within a pod. Note this differs from the <code>docker-local</code> scheduler, where such an option is passed straight through to <code>docker run</code>.</p>
@@ -8302,6 +8302,8 @@ Users with older installations will need to manually install Keda.</p>
 </ul>
 </li>
 <li><code>--cap-add</code> and <code>--privileged</code> can only be added by <code>root</code> on the Dokku server. See <a href="../../../advanced-usage/docker-options/#options-that-require-root">Options that require root</a>.</li>
+<li>Options added with <code>--process</code> are combined with the app-wide <code>deploy</code> options for the deployment of that process type. Capabilities from both are applied. When both set <code>--privileged</code> or the same sysctl, the value scoped to the process type is used.</li>
+<li>Cron tasks and <code>dokku run</code> use the app-wide options of the <code>run</code> phase, and do not use the <code>deploy</code> options.</li>
 </ul>
 </li>
 <li><code>cron</code><ul>

@@ -5657,6 +5657,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>logs:set<span class="w"> </span>node-js-app<span class="w"> </span>max-size
 </code></pre></div>
 <p>Valid values include any integer number followed by a unit of measure (<code>k</code>, <code>m</code>, or <code>g</code>) or the string <code>unlimited</code>. Setting to <code>unlimited</code> will result in Dokku omitting the log option.</p>
+<p>The <code>max-size</code> value is only applied to containers that use the <code>local</code> or <code>json-file</code> log driver. The log driver is taken from a <code>--log-driver</code> <a href="../../advanced-usage/docker-options/">docker option</a> in the <code>deploy</code> phase, with an option scoped to the process type used over an app-wide one. If neither is set, the default log driver of the Docker daemon is used.</p>
 <p>The <code>max-size</code> property can also be set globally. The global default is <code>10m</code>, and the global value is used when no app-specific value is set.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>logs:set<span class="w"> </span>--global<span class="w"> </span>max-size<span class="w"> </span>20m
 </code></pre></div>

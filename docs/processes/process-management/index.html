@@ -6087,6 +6087,7 @@
 <a id="__codelineno-45-13" name="__codelineno-45-13" href="#__codelineno-45-13"></a><span class="c1"># restart only on non-zero exit status up to 20 times</span>
 <a id="__codelineno-45-14" name="__codelineno-45-14" href="#__codelineno-45-14"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>restart-policy<span class="w"> </span>on-failure:20
 </code></pre></div>
+<p>A <code>--restart</code> option added with <code>docker-options:add</code> does not change the restart policy of an app on deploy. The next time plugins are installed, such as during an upgrade, an app-wide <code>--restart</code> option in the <code>deploy</code> phase is removed and its value is moved to <code>restart-policy</code>, unless the app already has a policy or the value is the built-in default. An option added with <code>--process</code> is left in place and has no effect.</p>
 <p>The number of retries given with <code>on-failure:</code> must be a positive integer. Other values are refused when set, and a deploy fails if a previously stored policy does not match one of the formats above.</p>
 <p>The default policy (<code>on-failure:10</code>) may be restored by passing an empty value:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a>dokku<span class="w"> </span>ps:set<span class="w"> </span>node-js-app<span class="w"> </span>restart-policy
