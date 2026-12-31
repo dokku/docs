@@ -5776,7 +5776,9 @@
 <li>Mounts of a path under <code>/var/lib/dokku</code> when Dokku runs in a container and that path is not the one on the host, as a storage entry would mount a different directory.</li>
 <li>Mounts at a container path that already has a different mount in the same phase, or the same mount with different settings.</li>
 <li>Mounts of apps that do not use the docker-local scheduler.</li>
+<li>Mounts of <a href="#host-paths-outside-the-storage-directory">host paths the caller may not use</a>, when <code>storage:migrate</code> is not run by <code>root</code> on the Dokku server.</li>
 </ul>
+<p>Mounts stored next to a docker option that cannot be parsed are left in place with a warning. When that option applies to every process, the mounts for single process types are left in place too. Deploys fail until the option is <a href="../docker-options/#stored-options-that-cannot-be-parsed">repaired</a>. Then run <code>storage:migrate &lt;app&gt;</code>.</p>
 <p>The storage plugin supports the following mount points:</p>
 <ul>
 <li>explicit paths that exist on the host (docker-local)</li>
@@ -6218,7 +6220,7 @@
 </code></pre></div>
 <p><code>--destroy-host-dir</code> is docker-local only. On a k3s entry the underlying volume is already governed by the reclaim policy recorded on the entry, so passing the flag is an error.</p>
 <h3 id="host-paths-outside-the-storage-directory">Host paths outside the storage directory<a class="headerlink" href="#host-paths-outside-the-storage-directory" title="Permanent link">&para;</a></h3>
-<p>Mounting a host path gives an app's containers read and write access to it, as <code>root</code> through the Docker daemon. Unless the command is run by <code>root</code> on the Dokku server, <code>storage:create</code>, <code>storage:mount</code> and <code>storage:exec</code> only accept a host path that is a directory directly inside the storage directory (<code>/var/lib/dokku/data/storage</code> by default):</p>
+<p>Mounting a host path gives an app's containers read and write access to it, as <code>root</code> through the Docker daemon. Unless the command is run by <code>root</code> on the Dokku server, <code>storage:create</code>, <code>storage:mount</code>, <code>storage:migrate</code> and <code>storage:exec</code> only accept a host path that is a directory directly inside the storage directory (<code>/var/lib/dokku/data/storage</code> by default):</p>
 <ul>
 <li>The directory name may contain letters, numbers, <code>_</code>, <code>.</code> and <code>-</code>, and may not start with <code>.</code>.</li>
 <li>Deeper paths such as <code>/var/lib/dokku/data/storage/node-js-app/uploads</code> are refused, as is a directory that is a symlink.</li>

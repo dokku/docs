@@ -5010,8 +5010,8 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>https://github.com/heroku/heroku-buildpack-ruby.git
 </code></pre></div>
 <p>When installed, a buildpack is checked to see if it is a git repository via <code>git ls-remote</code>. If it is not, the buildpack is checked to see if it ends in <code>.tgz</code>, <code>.tar.gz</code>, <code>.tbz</code>, <code>tar.bz</code>, or <code>.tar</code> and is downloaded/extracted before being executed.</p>
-<p>If the buildpack is located on Github, a shorthand can be used in the form of <code>organization/buildpack-name</code>. This will be expanded to the <code>https://github.com/organization/heroku-buildpack-buildpack-name.git</code>. The <code>heroku-community</code> organization name is treated as <code>heroku</code>.</p>
-<p>Comments are not allowed in the <code>.buildpacks</code> file.</p>
+<p>If the buildpack is located on Github, a shorthand can be used in the form of <code>organization/buildpack-name</code>. This will be expanded to the <code>https://github.com/organization/heroku-buildpack-buildpack-name.git</code>. The <code>heroku-community</code> organization name is treated as <code>heroku</code>. Names are not expanded for the <code>pack</code> builder, which uses the name itself.</p>
+<p>Comments are not allowed in the <code>.buildpacks</code> file, except when the app is built with the <code>pack</code> builder, which ignores lines that start with <code>#</code>. See <a href="../../../deployment/builders/cloud-native-buildpacks/#specifying-buildpacks">Specifying buildpacks</a> for the buildpacks that <code>pack</code> accepts.</p>
 
 
 
