@@ -3187,6 +3187,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#settings-for-cron-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings for cron tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#executing-a-cron-task-on-the-fly" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5391,6 +5402,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#settings-for-cron-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings for cron tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#executing-a-cron-task-on-the-fly" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5578,7 +5600,7 @@
 <li><code>USER</code> and <code>NAME</code> are both set to <code>dokku</code>, the user that runs the crontab. Cron sets neither, and Dokku reads them as <code>SSH_USER</code> and <code>SSH_NAME</code>, so plugin triggers see a scheduled task as <code>SSH_USER=dokku</code> and <code>SSH_NAME=dokku</code>.</li>
 <li>A <code>MAILTO</code> value can be set via the <code>cron:set</code> command.</li>
 <li>A <code>MAILFROM</code> value can be set via the <code>cron:set</code> command.</li>
-<li>Tasks injected by plugins via the <a href="../../development/plugin-triggers/#cron-entries"><code>cron-entries</code> trigger</a> may set a <code>MAILTO</code> value of their own, which is used for that task instead of the global value. <code>MAILTO</code> is reset after the task to the global value, or to the <code>dokku</code> user when no global value is set, so no other task is mailed to that address. The output of such a task is mailed to that address as well as appended to the task's log file.</li>
+<li>Tasks injected by plugins via the <a href="../../development/plugin-triggers/#cron-entries"><code>cron-entries</code> trigger</a> may set a <code>MAILTO</code> value of their own, which is used for that task instead of the global value. <code>MAILTO</code> is reset after the task to the global value, or to the <code>dokku</code> user when no global value is set, so no other task is mailed to that address. The output of such a task is mailed to that address as well as appended to the task's log file. A value that does not follow the rules for the global <code>mailto</code> value is left out with a warning, and <code>dokku cron:list --global</code> shows which task it belongs to. The output of that task then only goes to its log file. When it has none, the output is mailed to the global value, or to the <code>dokku</code> user when no global value is set.</li>
 </ul>
 </li>
 <li>Each scheduled task is executed within a one-off <code>run</code> container, and thus inherit any docker-options specified for <code>run</code> containers. Resources are never shared between scheduled tasks.</li>
@@ -5632,6 +5654,7 @@
 </tr>
 </tbody>
 </table>
+<p>The <code>mailfrom</code> and <code>mailto</code> values must each be a single line of at most 900 characters that starts with a letter or digit and contains only letters, digits and the characters <code>@!:%-.,_+=/</code>, as cron does not use other values. The value may be quoted. The <code>mailto</code> value can be an email address, a local user, or a comma-separated list of either without spaces, and a value of <code>""</code> turns mail off. A stored value that is not valid is left out of the crontab with a warning, and cron uses its default for that variable until the value is changed.</p>
 <p>All settings can be set via the <code>cron:set</code> command. Using <code>maintenance</code> as an example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>cron:set<span class="w"> </span>node-js-app<span class="w"> </span>maintenance<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
@@ -5644,6 +5667,7 @@
 <p>The global default value may be set by passing an empty value for the option.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>cron:set<span class="w"> </span>--global<span class="w"> </span>maintenance
 </code></pre></div>
+<p>A change to the global <code>maintenance</code> value applies to every app at once. If the cron tasks of some apps can't be read or updated, or the update of an app takes longer than 2 minutes, the command names those apps and fails, with the setting saved. Run it again, or deploy those apps.</p>
 <h4 id="listing-cron-tasks">Listing Cron tasks<a class="headerlink" href="#listing-cron-tasks" title="Permanent link">&para;</a></h4>
 <p>Cron tasks for an app can be listed via the <code>cron:list</code> command. This command takes an <code>app</code> argument.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
@@ -5697,15 +5721,30 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>dokku<span class="w"> </span>cron:resume<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5
 </code></pre></div>
 <p>Once resumed, the task will execute according to its schedule again. The cron ID can be retrieved from the <code>cron:list</code> output.</p>
+<p>The tasks of a stopped app on the <code>k3s</code> scheduler stay suspended until the app is started with <code>ps:start</code>. Until then, <code>cron:resume</code> only saves the setting and shows a warning. An app that is stopped with <code>ps:stop</code> during a deploy is stopped again when the deploy ends.</p>
+<p>The <code>cron:resume</code> command also clears the suspension of a task that was removed from <code>app.json</code>. The <code>cron:report</code> command shows the IDs of all suspended tasks.</p>
+<h4 id="settings-for-cron-tasks">Settings for cron tasks<a class="headerlink" href="#settings-for-cron-tasks" title="Permanent link">&para;</a></h4>
+<p>Scheduled cron tasks on the <code>k3s</code> scheduler use resource limits, reservations, annotations and labels from three places. The most specific value of each setting wins:</p>
+<ol>
+<li>The settings of the whole app, which are set without <code>--process-type</code>.</li>
+<li>The settings of the process type <code>cron</code>, which apply to every cron task of the app.</li>
+<li>The settings of a single task, which are set with its cron ID as the process type.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>resource:limit<span class="w"> </span>--memory<span class="w"> </span><span class="m">200</span><span class="w"> </span>node-js-app
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>dokku<span class="w"> </span>resource:limit<span class="w"> </span>--memory<span class="w"> </span><span class="m">300</span><span class="w"> </span>--process-type<span class="w"> </span>cron<span class="w"> </span>node-js-app
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>dokku<span class="w"> </span>resource:limit<span class="w"> </span>--memory<span class="w"> </span><span class="m">400</span><span class="w"> </span>--process-type<span class="w"> </span>5fie4j8nqejlgrwuldlylg0642xx67brzc50b8mss9letexuz6wibwqh<span class="w"> </span>node-js-app
+</code></pre></div>
+<p>The cron ID can be retrieved from the <code>cron:list</code> output. Limits and reservations can only be set for a task that is in the deployed <code>app.json</code>, so deploy the app before setting them. The settings apply from the next deploy or restart on.</p>
+<p>Settings of a single task belong to its exact command and schedule, so the task gets a new cron ID and loses its own settings when either changes. Use the process type <code>cron</code> for settings that should be kept.</p>
 <h4 id="executing-a-cron-task-on-the-fly">Executing a cron task on the fly<a class="headerlink" href="#executing-a-cron-task-on-the-fly" title="Permanent link">&para;</a></h4>
 <p>Cron tasks can be invoked via the <code>cron:run</code> command. This command takes an <code>app</code> argument and a <code>cron id</code> (retrievable from <code>cron:list</code> output).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>dokku<span class="w"> </span>cron:run<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>cron:run<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5
 </code></pre></div>
 <p>By default, the task is run in an attached container - as supported by the scheduler. To run in a background detached container, specify the <code>--detach</code> flag:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>cron:run<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5<span class="w"> </span>--detach
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>cron:run<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5<span class="w"> </span>--detach
 </code></pre></div>
 <p>An on-the-fly invocation runs for a maximum of 24 hours (86400 seconds), the same deadline scheduled invocations receive. A different deadline can be requested with the <code>--ttl-seconds</code> argument:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>cron:run<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5<span class="w"> </span>--detach<span class="w"> </span>--ttl-seconds<span class="w"> </span><span class="m">600</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>cron:run<span class="w"> </span>node-js-app<span class="w"> </span>cGhwPT09cGhwIHRlc3QucGhwPT09QGRhaWx5<span class="w"> </span>--detach<span class="w"> </span>--ttl-seconds<span class="w"> </span><span class="m">600</span>
 </code></pre></div>
 <p>The value applies only to that invocation - tasks started by the schedule keep the 24 hour default.</p>
 <p>All one-off cron executions have their containers terminated after invocation.</p>
@@ -5714,16 +5753,16 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Shell</label><label for="__tabbed_4_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>dokku<span class="w"> </span>cron:report
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>dokku<span class="w"> </span>cron:report
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>=====&gt; node-js-app cron information
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>       Cron task count:               2
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>=====&gt; python-sample cron information
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>       Cron task count:               0
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>=====&gt; ruby-sample cron information
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>       Cron task count:               10
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>=====&gt; node-js-app cron information
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>       Cron task count:               2
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>=====&gt; python-sample cron information
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>       Cron task count:               0
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>=====&gt; ruby-sample cron information
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>       Cron task count:               10
 </code></pre></div>
 </div>
 </div>
@@ -5732,18 +5771,18 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Shell</label><label for="__tabbed_5_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dokku<span class="w"> </span>cron:report<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>dokku<span class="w"> </span>cron:report<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>=====&gt; node-js-app cron information
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>       Cron task count:               2
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>=====&gt; node-js-app cron information
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>       Cron task count:               2
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>You can pass flags which will output only the value of the specific information you want. For example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>dokku<span class="w"> </span>cron:report<span class="w"> </span>node-js-app<span class="w"> </span>--cron-task-count
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>cron:report<span class="w"> </span>node-js-app<span class="w"> </span>--cron-task-count
 </code></pre></div>
 <h3 id="self-managed-cron">Self Managed Cron<a class="headerlink" href="#self-managed-cron" title="Permanent link">&para;</a></h3>
 <div class="admonition warning">
@@ -5753,18 +5792,18 @@
 <p>Some installations may require more fine-grained control over cron usage. The following are advanced instructions for configuring cron.</p>
 <h4 id="using-run-for-cron-tasks">Using <code>run</code> for cron tasks<a class="headerlink" href="#using-run-for-cron-tasks" title="Permanent link">&para;</a></h4>
 <p>You can always use a one-off container to run an app task:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>some-command
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>dokku<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>some-command
 </code></pre></div>
 <p>For tasks that should not be interrupted, run is the <em>preferred</em> method of handling cron tasks, as the container will continue running even during a deploy or scaling event. The trade-off is that there will be an increase in memory usage if there are multiple concurrent tasks running.</p>
 <h4 id="using-enter-for-cron-tasks">Using <code>enter</code> for cron tasks<a class="headerlink" href="#using-enter-for-cron-tasks" title="Permanent link">&para;</a></h4>
 <p>Your Procfile can have the following entry:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="nl">cron</span><span class="p">:</span><span class="w"> </span>sleep<span class="w"> </span>infinity
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="nl">cron</span><span class="p">:</span><span class="w"> </span>sleep<span class="w"> </span>infinity
 </code></pre></div>
 <p>With the <code>cron</code> process scaled to <code>1</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>dokku<span class="w"> </span>ps:scale<span class="w"> </span>node-js-app<span class="w"> </span><span class="nv">cron</span><span class="o">=</span><span class="m">1</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>dokku<span class="w"> </span>ps:scale<span class="w"> </span>node-js-app<span class="w"> </span><span class="nv">cron</span><span class="o">=</span><span class="m">1</span>
 </code></pre></div>
 <p>You can now run all your commands in that container:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>cron<span class="w"> </span>some-command
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>cron<span class="w"> </span>some-command
 </code></pre></div>
 <p>Note that you can also run multiple commands at the same time to reduce memory usage, though that may result in polluting the container environment.</p>
 <p>For tasks that will properly resume, you <em>should</em> use the above method, as running tasks will be interrupted during deploys and scaling events, and subsequent commands will always run with the latest container. Note that if you scale the cron container down, this may interrupt proper running of the task.</p>
@@ -5791,34 +5830,34 @@
 <li>Remember to have trailing newlines in your cronfile! cron is finicky.</li>
 </ul>
 <p>The following is a sample cronfile that you can use for your apps:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a># server cron jobs
-<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>MAILTO="mail@dokku.me"
-<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>PATH=/usr/local/bin:/usr/bin:/bin
-<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>SHELL=/bin/bash
-<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>
-<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a># m   h   dom mon dow   username command
-<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a># *   *   *   *   *     dokku    command to be executed
-<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a># -   -   -   -   -
-<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a># |   |   |   |   |
-<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a># |   |   |   |   +----- day of week (0 - 6) (Sunday=0)
-<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a># |   |   |   +------- month (1 - 12)
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a># |   |   +--------- day of month (1 - 31)
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a># |   +----------- hour (0 - 23)
-<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a># +----------- min (0 - 59)
-<a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>
-<a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>### HIGH TRAFFIC TIME IS B/W 00:00 - 04:00 AND 14:00 - 23:59
-<a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>### RUN YOUR TASKS FROM 04:00 - 14:00
-<a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a>### KEEP SORTED IN TIME ORDER
-<a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a>
-<a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a>### PLACE ALL CRON TASKS BELOW
-<a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a>
-<a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a># removes unresponsive users from the subscriber list to decrease bounce rates
-<a id="__codelineno-29-23" name="__codelineno-29-23" href="#__codelineno-29-23"></a>0 0 * * * dokku dokku run node-js-app some-command
-<a id="__codelineno-29-24" name="__codelineno-29-24" href="#__codelineno-29-24"></a>
-<a id="__codelineno-29-25" name="__codelineno-29-25" href="#__codelineno-29-25"></a># sends out our email alerts to users
-<a id="__codelineno-29-26" name="__codelineno-29-26" href="#__codelineno-29-26"></a>0 1 * * * dokku dokku ps:scale node-js-app cron=1 &amp;&amp; dokku enter node-js-app cron some-other-command &amp;&amp; dokku ps:scale node-js-app cron=0
-<a id="__codelineno-29-27" name="__codelineno-29-27" href="#__codelineno-29-27"></a>
-<a id="__codelineno-29-28" name="__codelineno-29-28" href="#__codelineno-29-28"></a>### PLACE ALL CRON TASKS ABOVE, DO NOT REMOVE THE WHITESPACE AFTER THIS LINE
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a># server cron jobs
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>MAILTO="mail@dokku.me"
+<a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>PATH=/usr/local/bin:/usr/bin:/bin
+<a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>SHELL=/bin/bash
+<a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>
+<a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a># m   h   dom mon dow   username command
+<a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a># *   *   *   *   *     dokku    command to be executed
+<a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a># -   -   -   -   -
+<a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a># |   |   |   |   |
+<a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a># |   |   |   |   +----- day of week (0 - 6) (Sunday=0)
+<a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a># |   |   |   +------- month (1 - 12)
+<a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a># |   |   +--------- day of month (1 - 31)
+<a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a># |   +----------- hour (0 - 23)
+<a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a># +----------- min (0 - 59)
+<a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a>
+<a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a>### HIGH TRAFFIC TIME IS B/W 00:00 - 04:00 AND 14:00 - 23:59
+<a id="__codelineno-30-17" name="__codelineno-30-17" href="#__codelineno-30-17"></a>### RUN YOUR TASKS FROM 04:00 - 14:00
+<a id="__codelineno-30-18" name="__codelineno-30-18" href="#__codelineno-30-18"></a>### KEEP SORTED IN TIME ORDER
+<a id="__codelineno-30-19" name="__codelineno-30-19" href="#__codelineno-30-19"></a>
+<a id="__codelineno-30-20" name="__codelineno-30-20" href="#__codelineno-30-20"></a>### PLACE ALL CRON TASKS BELOW
+<a id="__codelineno-30-21" name="__codelineno-30-21" href="#__codelineno-30-21"></a>
+<a id="__codelineno-30-22" name="__codelineno-30-22" href="#__codelineno-30-22"></a># removes unresponsive users from the subscriber list to decrease bounce rates
+<a id="__codelineno-30-23" name="__codelineno-30-23" href="#__codelineno-30-23"></a>0 0 * * * dokku dokku run node-js-app some-command
+<a id="__codelineno-30-24" name="__codelineno-30-24" href="#__codelineno-30-24"></a>
+<a id="__codelineno-30-25" name="__codelineno-30-25" href="#__codelineno-30-25"></a># sends out our email alerts to users
+<a id="__codelineno-30-26" name="__codelineno-30-26" href="#__codelineno-30-26"></a>0 1 * * * dokku dokku ps:scale node-js-app cron=1 &amp;&amp; dokku enter node-js-app cron some-other-command &amp;&amp; dokku ps:scale node-js-app cron=0
+<a id="__codelineno-30-27" name="__codelineno-30-27" href="#__codelineno-30-27"></a>
+<a id="__codelineno-30-28" name="__codelineno-30-28" href="#__codelineno-30-28"></a>### PLACE ALL CRON TASKS ABOVE, DO NOT REMOVE THE WHITESPACE AFTER THIS LINE
 </code></pre></div>
 <h2 id="properties">Properties<a class="headerlink" href="#properties" title="Permanent link">&para;</a></h2>
 <h3 id="settable-properties">Settable properties<a class="headerlink" href="#settable-properties" title="Permanent link">&para;</a></h3>

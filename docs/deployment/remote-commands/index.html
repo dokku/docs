@@ -5314,7 +5314,8 @@ to avoid SSH interpreting Dokku arguments for itself.</p>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>--trace                enable DOKKU_TRACE for current execution only
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>--force                force flag. currently used in apps:destroy and other ":destroy" commands
 </code></pre></div>
-<p><code>run</code>, <code>run:detached</code>, <code>enter</code>, <code>storage:exec</code>, <code>backup:export</code> and <code>backup:import</code> only use these flags when they are given before the command name, as in <code>dokku --app node-js-app run ls</code>. Anything after the command name belongs to the command.</p>
+<p>Before the command name, the app can also be given as <code>--app=node-js-app</code>.</p>
+<p><code>run</code>, <code>run:detached</code>, <code>enter</code> and <code>storage:exec</code> only use these flags when they are given before the command name, as in <code>dokku --app node-js-app run ls</code>. Anything after the command name belongs to the command. The same goes for <code>backup:export</code> and <code>backup:import</code>, except that they refuse <code>--app</code> before the command name. They have their own <code>--app</code> flag, which is given after it.</p>
 <h2 id="official-client">Official Client<a class="headerlink" href="#official-client" title="Permanent link">&para;</a></h2>
 <p>You may optionally use the official client when connecting to the Dokku server.</p>
 <p>Of all methods, this is the <em>most</em> official method of interacting with your Dokku installation. It is a bash script that interacts with a remote Dokku installation via <code>ssh</code>. It is available in <code>contrib/dokku_client.sh</code> in the root of the Dokku repository.</p>
@@ -5354,11 +5355,12 @@ to avoid SSH interpreting Dokku arguments for itself.</p>
 </ul>
 <p>It also supports several flags (all flags unspecified here are passed as is to the server):</p>
 <ul>
-<li><code>--app</code>: Override the remote app in use.</li>
+<li><code>--app</code>: Override the remote app in use. Can be given as <code>--app node-js-app</code> or <code>--app=node-js-app</code>. An empty value is refused where the client reads this flag.</li>
 <li><code>--trace</code>: Enable trace mode.</li>
 <li><code>--remote</code>: Override the remote server.</li>
 <li><code>--global</code>: Unsets the "app" value. May not be supported for the specified command.</li>
 </ul>
+<p>The client reads these flags before the command name, or after it and before the first argument that does not start with <code>--</code>. It also stops reading them at a <code>--</code> after the command name. Anything after that is sent as is. For <code>backup:export</code> and <code>backup:import</code>, the client only reads them before the command name, refuses <code>--app</code> there, and does not send the app of the current repository. Give <code>--app</code> after the command name instead, as in <code>dokku backup:export --app node-js-app</code>.</p>
 <p>In addition, the following commands have special local side-effects:</p>
 <ul>
 <li><code>apps:create</code>:<ul>

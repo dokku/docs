@@ -5513,6 +5513,7 @@ The <code>backup:export</code> and <code>backup:import</code> commands were intr
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># a --backup-dir other than /tmp can only be used by root on the Dokku server</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>sudo<span class="w"> </span>dokku<span class="w"> </span>backup:export<span class="w"> </span>--app<span class="w"> </span>node-js-app<span class="w"> </span>--backup-dir<span class="w"> </span>/mnt/backups<span class="w"> </span>--include-storage
 </code></pre></div>
+<p>The <code>--app</code> flag must be given after the command name. <code>dokku --app node-js-app backup:export</code> is refused. A <code>--service</code> value without a type, or without a name after the colon, is refused as well. Use <code>--service postgres</code> to select every service of a type.</p>
 <p>The full path to the created archive is the only thing written to <code>stdout</code>; all progress and warnings are written to <code>stderr</code>, so the path can be captured directly:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">BACKUP_FILE</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>dokku<span class="w"> </span>backup:export<span class="w"> </span>--app<span class="w"> </span>node-js-app<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>

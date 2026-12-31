@@ -5486,6 +5486,7 @@
 </code></pre></div>
 <p>Buildpacks can also be specified in the <a href="../../../appendices/file-formats/app-json/#buildpacks"><code>app.json</code></a> or <a href="../../../appendices/file-formats/buildpacks-file/"><code>.buildpacks</code></a> files, or with the <code>BUILDPACK_URL</code> environment variable. <code>BUILDPACK_URL</code> holds a single buildpack and is used over the other sources.</p>
 <p>The specified buildpacks replace the list of buildpacks in <code>project.toml</code> and the order defined by the builder. An app that relies on its <code>Procfile</code> must therefore also list <code>heroku/procfile</code>.</p>
+<p>Buildpacks listed in <code>project.toml</code>, and the dependencies in a buildpack's <code>package.toml</code> file, must be names, images, <code>http</code> or <code>https</code> urls, or paths within the app source. See <a href="../../../appendices/file-formats/project-toml/#buildpack-locations">Buildpack locations</a>.</p>
 <p>A buildpack can be specified as follows:</p>
 <ul>
 <li><code>heroku/nodejs</code> or <code>heroku/nodejs@1.2.3</code>: a buildpack of the builder or of the buildpack registry.</li>

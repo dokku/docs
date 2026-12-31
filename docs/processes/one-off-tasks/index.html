@@ -5380,11 +5380,11 @@
 <h1 id="one-off-tasks">One-off Tasks<a class="headerlink" href="#one-off-tasks" title="Permanent link">&para;</a></h1>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>run [-e|--env KEY=VALUE] [--no-tty] [--ttl-seconds SECONDS] &lt;app&gt; &lt;cmd&gt;              # Run a command in a new container using the current app image
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>run:detached [-e|-env KEY=VALUE] [--force-tty] [--ttl-seconds SECONDS] &lt;app&gt; &lt;cmd&gt;         # Run a command in a new detached container using the current app image
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>run:list [--format json|stdout] [&lt;app&gt;]                      # List all run containers for an app
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>run:list [--format json|stdout] &lt;app&gt;                        # List all run containers for an app
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>run:logs &lt;app|--container CONTAINER&gt; [-t] [-n num] [-q]      # Display recent log output for run containers
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>run:stop &lt;app|--container CONTAINER&gt;                         # Stops all run containers for an app or a specified run container
 </code></pre></div>
-<p>Flags with a value can be given as <code>--flag value</code> or <code>--flag=value</code>. The <code>run:list</code>, <code>run:logs</code> and <code>run:stop</code> commands refuse unknown flags, flags without a value and two different app names.</p>
+<p>Flags with a value can be given as <code>--flag value</code> or <code>--flag=value</code>. The <code>run:list</code>, <code>run:logs</code> and <code>run:stop</code> commands refuse unknown flags, flags without a value and two different app names. The <code>run:stop</code> command also refuses an empty <code>--container</code> or <code>--app</code> value.</p>
 <p>The <a href="../../deployment/remote-commands/#official-client">official client</a> always sends the app of the current repository. To run one of these commands for another app, run it outside of that repository, or put <code>--app</code> first, as in <code>dokku --app other-app run:logs</code>.</p>
 <p>Sometimes it is necessary to run a one-off command under an app. Dokku makes it easy to run a fresh container via the <code>run</code> command.</p>
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>

@@ -4852,6 +4852,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    project.toml
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -4868,6 +4886,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#buildpack-locations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buildpack locations
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -5045,6 +5093,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#buildpack-locations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Buildpack locations
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -5078,6 +5145,10 @@
 
 <h1 id="projecttoml">project.toml<a class="headerlink" href="#projecttoml" title="Permanent link">&para;</a></h1>
 <p>The project descriptor file allows app developers to provide configuration for apps deployed to Dokku via the <code>pack</code> builder. Please refer to the <a href="https://buildpacks.io/docs/reference/config/project-descriptor/">project.toml documentation</a> for more information.</p>
+<h2 id="buildpack-locations">Buildpack locations<a class="headerlink" href="#buildpack-locations" title="Permanent link">&para;</a></h2>
+<p>Before <code>pack build</code> runs, Dokku checks the buildpacks listed in the <code>io.buildpacks.group</code>, <code>io.buildpacks.pre.group</code> and <code>io.buildpacks.post.group</code> lists, and in the <code>build.buildpacks</code>, <code>build.pre.group</code> and <code>build.post.group</code> lists of schema version <code>0.1</code>. A buildpack <code>uri</code>, or an <code>id</code> given without a <code>uri</code>, may be a buildpack name, an image (<code>docker://...</code>), the <code>http</code> or <code>https</code> url of an archive, or a relative path within the app source. Absolute paths, paths that resolve outside of the app source, <code>file://</code> urls and urls with any other scheme are refused, and the build fails with an error that names the entry. Paths may not contain a <code>%</code> character, and a <code>project.toml</code> or <code>package.toml</code> file with two keys in one table that differ only in letter case is refused.</p>
+<p>When a buildpack has a <code>package.toml</code> file in the app source, at <code>&lt;buildpack&gt;/package.toml</code>, the <code>uri</code> of each of its <code>dependencies</code> is checked the same way, relative to the directory given by its <code>buildpack.uri</code>. This also applies to buildpacks specified with <code>BUILDPACK_URL</code>, the <code>.buildpacks</code> file and the <code>pack</code> options added with <code>docker-options:add</code>.</p>
+<p>A buildpack outside of the app source can still be used by moving it into the app, or by adding it as <code>root</code> on the Dokku server with <code>dokku docker-options:add &lt;app&gt; build --buildpack &lt;path&gt;</code>.</p>
 
 
 

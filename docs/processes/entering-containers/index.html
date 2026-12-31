@@ -5164,20 +5164,28 @@
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># enter a process for an app by container ID</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>--container-id<span class="w"> </span>ID
 </code></pre></div>
+<p>On the <code>docker-local</code> scheduler, the start of a container ID is enough if only one container of the app matches it. The <code>k3s</code> scheduler requires the full name of a pod instead. An ID that matches no container or several containers of the app results in an error.</p>
 <p>The <code>container-type</code> argument can be one either:</p>
 <ul>
 <li>If your app has a <code>Procfile</code>, the name of a process type in your <code>Procfile</code>.</li>
 <li>If your app has no <code>Procfile</code>, the word <code>web</code>.</li>
 </ul>
 <p>If the specified process type is scaled up to more than one container, then the first container will be automatically selected. this can be overridden by specifying an integer index denoting the desired container, where the first container's index is <code>1</code>.</p>
-<p>Additionally, the <code>enter</code> command can be executed with no <code>&lt;container-type&gt;</code>. If only a single <code>&lt;container-type&gt;</code> is defined in the app's Procfile, executing <code>enter</code> will drop the terminal into the only running container. This behavior is not supported when specifying a custom command; as described below.</p>
+<p>Additionally, the <code>enter</code> command can be executed with no <code>&lt;container-type&gt;</code>. If only a single <code>&lt;container-type&gt;</code> is defined in the app's Procfile, executing <code>enter</code> will drop the terminal into the only running container. On the <code>k3s</code> scheduler, the first pod of the app's processes is entered instead, even if there are several process types. Pods of cron tasks and <code>dokku run</code> are left out, and can be entered with <code>--container-id</code>.</p>
 <p>By default, <code>dokku enter</code> will run a <code>/bin/bash</code>, but can also be used to run custom commands:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># just echo hi</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>web<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>hi
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># run a long-running command, as one might for a cron task</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>web<span class="w"> </span>python<span class="w"> </span>script/background-worker.py
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="c1"># run a command in a specific container</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>--container-id<span class="w"> </span>ID<span class="w"> </span>--<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>hi
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># run a command without specifying a process type</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>dokku<span class="w"> </span>enter<span class="w"> </span>node-js-app<span class="w"> </span>--<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>hi
 </code></pre></div>
+<p>Without <code>--container-id</code>, the first argument after the app is the process type unless it is <code>--</code>. After <code>--container-id ID</code>, all arguments belong to the command, and the <code>--</code> can be left out.</p>
 <p>The arguments of a custom command are passed on unchanged, including flags such as <code>--app</code> and <code>--quiet</code>.</p>
 
 

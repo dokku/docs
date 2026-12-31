@@ -5662,6 +5662,7 @@
 <p>Remember to also change your git remote on your local machine in order to make <code>git push dokku main</code> work again. For this you can use <code>git remote set-url</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>git<span class="w"> </span>remote<span class="w"> </span>set-url<span class="w"> </span>dokku<span class="w"> </span>dokku@dokku.me:io-js-app
 </code></pre></div>
+<p>Settings of a single cron task, including whether it is suspended, are kept, although the cron ID of the task changes with the app name.</p>
 <h3 id="cloning-an-existing-app">Cloning an existing app<a class="headerlink" href="#cloning-an-existing-app" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
 <p class="admonition-title">New</p>
@@ -5694,6 +5695,7 @@
 <p>By default, Dokku will deploy this new app, though you can skip the deploy by using the <code>--skip-deploy</code> flag:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>dokku<span class="w"> </span>apps:clone<span class="w"> </span>--skip-deploy<span class="w"> </span>node-js-app<span class="w"> </span>io-js-app
 </code></pre></div>
+<p>As with <code>apps:rename</code>, settings of a single cron task, including whether it is suspended, are kept for the same task of the new app.</p>
 <p>Finally, if the application already exists, you may wish to ignore errors resulting from attempting to clone over it. To do so, you can use the <code>--ignore-existing</code> flag. A warning will be emitted, but the command will return <code>0</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>dokku<span class="w"> </span>apps:clone<span class="w"> </span>--ignore-existing<span class="w"> </span>node-js-app<span class="w"> </span>io-js-app
 </code></pre></div>
