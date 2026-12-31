@@ -5274,6 +5274,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ssh-keys:list [--format text|json] [&lt;name&gt;]        # List of all authorized Dokku public ssh keys
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ssh-keys:remove [--fingerprint fingerprint|&lt;name&gt;] # Remove SSH public key by name
 </code></pre></div>
+<p>The <code>--format</code> and <code>--fingerprint</code> flags can be given as <code>--flag value</code> or <code>--flag=value</code>. The <code>ssh-keys:list</code> and <code>ssh-keys:remove</code> commands refuse unknown flags and flags without a value.</p>
 <p>When pushing to Dokku, SSH key-based authorization is the preferred authentication method, for ease of use and increased security.</p>
 <p>Users in Dokku are managed via the <code>~/dokku/.ssh/authorized_keys</code> file. It is <em>highly</em> recommended that you follow the steps below to manage users on a Dokku server.</p>
 <div class="admonition info">
@@ -5371,6 +5372,7 @@
 <p>An SSH Key can also be removed by fingerprint.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>ssh-keys:remove<span class="w"> </span>--fingerprint<span class="w"> </span>FINGERPRINT
 </code></pre></div>
+<p>A name and a fingerprint cannot be combined.</p>
 <h2 id="scoping-commands-to-specific-users">Scoping commands to specific users<a class="headerlink" href="#scoping-commands-to-specific-users" title="Permanent link">&para;</a></h2>
 <p>Support for scoping commands to specific users can be added through plugins that take advantage of the <a href="../../development/plugin-triggers/#user-auth">user-auth</a> plugin trigger to handle command authorization.
 See also the list of <a href="../../community/plugins/">community-provided plugins</a>.</p>

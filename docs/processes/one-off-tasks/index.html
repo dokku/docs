@@ -5381,9 +5381,11 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>run [-e|--env KEY=VALUE] [--no-tty] [--ttl-seconds SECONDS] &lt;app&gt; &lt;cmd&gt;              # Run a command in a new container using the current app image
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>run:detached [-e|-env KEY=VALUE] [--force-tty] [--ttl-seconds SECONDS] &lt;app&gt; &lt;cmd&gt;         # Run a command in a new detached container using the current app image
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>run:list [--format json|stdout] [&lt;app&gt;]                      # List all run containers for an app
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>run:logs &lt;app|--container CONTAINER&gt; [-h] [-t] [-n num] [-q] # Display recent log output for run containers
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>run:logs &lt;app|--container CONTAINER&gt; [-t] [-n num] [-q]      # Display recent log output for run containers
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>run:stop &lt;app|--container CONTAINER&gt;                         # Stops all run containers for an app or a specified run container
 </code></pre></div>
+<p>Flags with a value can be given as <code>--flag value</code> or <code>--flag=value</code>. The <code>run:list</code>, <code>run:logs</code> and <code>run:stop</code> commands refuse unknown flags, flags without a value and two different app names.</p>
+<p>The <a href="../../deployment/remote-commands/#official-client">official client</a> always sends the app of the current repository. To run one of these commands for another app, run it outside of that repository, or put <code>--app</code> first, as in <code>dokku --app other-app run:logs</code>.</p>
 <p>Sometimes it is necessary to run a one-off command under an app. Dokku makes it easy to run a fresh container via the <code>run</code> command.</p>
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
 <h3 id="running-a-one-off-command">Running a one-off command<a class="headerlink" href="#running-a-one-off-command" title="Permanent link">&para;</a></h3>
@@ -5399,24 +5401,31 @@
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>dokku<span class="w"> </span>run<span class="w"> </span>--env<span class="w"> </span><span class="s2">"NODE_ENV=development"</span><span class="w"> </span>--env<span class="w"> </span><span class="s2">"PATH=/custom/path"</span><span class="w"> </span>node-js-app<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>mytask
 </code></pre></div>
 <p>Each <code>--env</code> value is passed to the container as a single environment variable, including any spaces in its value. The variable name must start with a letter or underscore and contain only letters, numbers and underscores. Flags other than the ones listed above are refused.</p>
+<p>With <code>dokku run &lt;app&gt;</code>, all arguments after the app are passed on unchanged. With <code>dokku --app &lt;app&gt; run</code>, the flags of <code>run</code> are read until the command starts, and <code>--</code> ends them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># runs `ls` without a tty</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dokku<span class="w"> </span>--app<span class="w"> </span>node-js-app<span class="w"> </span>run<span class="w"> </span>--no-tty<span class="w"> </span>ls
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># passes `--version` to the image</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>dokku<span class="w"> </span>--app<span class="w"> </span>node-js-app<span class="w"> </span>run<span class="w"> </span>--<span class="w"> </span>--version
+</code></pre></div>
 <p>One off containers are removed at the end of process execution.</p>
 <p>In addition, one-off containers also run for a max of 24 hours (86400 seconds) by default, after which they are reaped. This can be changed by setting the <code>--ttl-seconds</code> argument:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># runs for 10 minutes</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>dokku<span class="w"> </span>run<span class="w"> </span>--ttl-seconds<span class="w"> </span><span class="m">600</span><span class="w"> </span>node-js-app<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>mytask
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># runs for 10 minutes</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>dokku<span class="w"> </span>run<span class="w"> </span>--ttl-seconds<span class="w"> </span><span class="m">600</span><span class="w"> </span>node-js-app<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span>mytask
 </code></pre></div>
 <p>One-off containers that exceed their runtime are reaped every 5 minutes, so the ttl-seconds is an approximation and your app may end up running for up to 5 minutes longer than expected.</p>
 <h4 id="running-procfile-commands">Running Procfile commands<a class="headerlink" href="#running-procfile-commands" title="Permanent link">&para;</a></h4>
 <p>The <code>run</code> command can also be used to run a command defined in the app <code>Procfile</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>console: bundle exec racksh
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>console: bundle exec racksh
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># runs `bundle exec racksh` in the `/app` directory of the app `my-app`</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dokku<span class="w"> </span>run<span class="w"> </span>my-app<span class="w"> </span>console
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># runs `bundle exec racksh` in the `/app` directory of the app `my-app`</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>dokku<span class="w"> </span>run<span class="w"> </span>my-app<span class="w"> </span>console
 </code></pre></div>
 <p>The Procfile command is split into arguments using the same shell quoting rules used when deploying the app. See the <a href="../process-management/#procfile">Procfile documentation</a> for more details.</p>
 <p>If the argument is not defined in the <code>Procfile</code>, it is run as a command. If the <code>Procfile</code> lookup itself fails - for example, because the app config cannot be exported - <code>run</code> fails with the reason for the failure instead of running the argument as a command.</p>
 <h4 id="specifying-container-labels">Specifying container labels<a class="headerlink" href="#specifying-container-labels" title="Permanent link">&para;</a></h4>
 <p>Containers may have specific labels attached by passing <code>--label=KEY=VALUE</code> flags before the <code>run</code> command. Labels beginning with either <code>com.dokku.</code> or <code>org.label-schema.</code>, along with the <code>dokku</code> label, are reserved for Dokku internals and are refused, as are other forms such as <code>--label-file</code>. Each label is passed to the container as a single argument, so its value may contain spaces.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>dokku<span class="w"> </span>--label<span class="o">=</span>com.example.test-label<span class="o">=</span>value<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>--label<span class="o">=</span>com.example.test-label<span class="o">=</span>value<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
 </code></pre></div>
 <h4 id="disabling-tty">Disabling TTY<a class="headerlink" href="#disabling-tty" title="Permanent link">&para;</a></h4>
 <div class="admonition tip">
@@ -5424,7 +5433,7 @@
 <p>Introduced in 0.25.0</p>
 </div>
 <p>One-off containers default to interactive mode where possible. To disable this behavior, specify the <code>--no-tty</code> flag:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dokku<span class="w"> </span>run<span class="w"> </span>--no-tty<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>run<span class="w"> </span>--no-tty<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
 </code></pre></div>
 <h3 id="running-a-detached-container">Running a detached container<a class="headerlink" href="#running-a-detached-container" title="Permanent link">&para;</a></h3>
 <div class="admonition tip">
@@ -5432,26 +5441,26 @@
 <p>Introduced in 0.25.0</p>
 </div>
 <p>Finally, a container can be run in "detached" mode via the <code>run:detached</code> Dokku command. Running a process in detached mode will immediately return the container name (or pod name when using the k3s scheduler). Detached containers run without a tty by default and are also removed at the end of process execution.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>dokku<span class="w"> </span>run:detached<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># returns the ID of the new container</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>run:detached<span class="w"> </span>node-js-app<span class="w"> </span>ls<span class="w"> </span>-lah
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># returns the ID of the new container</span>
 </code></pre></div>
 <p>To start a detached container with a tty, specify the <code>--force-tty</code> flag. Containers will still exit upon command termination, but can be attached to as long as they are running.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>dokku<span class="w"> </span>run:detached<span class="w"> </span>--force-tty<span class="w"> </span>node-js-app<span class="w"> </span>bash
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>run:detached<span class="w"> </span>--force-tty<span class="w"> </span>node-js-app<span class="w"> </span>bash
 </code></pre></div>
 <h3 id="displaying-one-off-container-logs">Displaying one-off container logs<a class="headerlink" href="#displaying-one-off-container-logs" title="Permanent link">&para;</a></h3>
 <p>You can easily get logs of all one-off containers for an app using the <code>logs</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>dokku<span class="w"> </span>run:logs<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>dokku<span class="w"> </span>run:logs<span class="w"> </span>node-js-app
 </code></pre></div>
 <p>Logs are pulled via integration with the scheduler for the specified application via "live tailing". As such, logs from previously running deployments are usually not available. Users that desire to see logs from previous deployments for debugging purposes should persist those logs to external services. Please see Dokku's <a href="../../deployment/logs/#vector-logging-shipping">vector integration</a> for more information on how to persist logs across deployments to ship logs to another service or a third-party platform.</p>
 <h4 id="behavioral-modifiers">Behavioral modifiers<a class="headerlink" href="#behavioral-modifiers" title="Permanent link">&para;</a></h4>
 <p>Dokku also supports certain command-line arguments that augment the <code>run:log</code> command's behavior.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>--container NAME     # the name of a specific container to show logs for
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>-n, --num NUM        # the number of lines to display
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>-t, --tail           # continually stream logs
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>-q, --quiet          # display raw logs without colors, time and names
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>--container NAME     # the name of a specific container to show logs for
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>-n, --num NUM        # the number of lines to display
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>-t, --tail           # continually stream logs
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>-q, --quiet          # display raw logs without colors, time and names
 </code></pre></div>
 <p>You can use these modifiers as follows:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>dokku<span class="w"> </span>run:logs<span class="w"> </span>-t<span class="w"> </span>--container<span class="w"> </span>node-js-app.run.1234
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>run:logs<span class="w"> </span>-t<span class="w"> </span>--container<span class="w"> </span>node-js-app.run.1234
 </code></pre></div>
 <p>The above command will show logs continually from the <code>node-js-app.run.1234</code> one-off run process.</p>
 <h3 id="listing-one-off-containers">Listing one-off containers<a class="headerlink" href="#listing-one-off-containers" title="Permanent link">&para;</a></h3>
@@ -5463,13 +5472,13 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Shell</label><label for="__tabbed_1_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>dokku<span class="w"> </span>run:list<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>dokku<span class="w"> </span>run:list<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>=====&gt; node-js-app run containers
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>NAMES                   COMMAND            CREATED
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>node-js-app.run.28689   "/exec sleep 15"   2 seconds ago
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>=====&gt; node-js-app run containers
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>NAMES                   COMMAND            CREATED
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>node-js-app.run.28689   "/exec sleep 15"   2 seconds ago
 </code></pre></div>
 </div>
 </div>
@@ -5482,18 +5491,18 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Shell</label><label for="__tabbed_2_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>dokku<span class="w"> </span>run:list<span class="w"> </span>node-js-app<span class="w"> </span>--format<span class="w"> </span>json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dokku<span class="w"> </span>run:list<span class="w"> </span>node-js-app<span class="w"> </span>--format<span class="w"> </span>json
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>[
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  {
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    "name": "node-js-app.run.28689",
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    "state": "running",
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    "command": "\"/exec 'sleep 15'\"",
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    "created_at": "2022-08-03 05:47:44 +0000 UTC"
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  }
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  {
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>    "name": "node-js-app.run.28689",
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    "state": "running",
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    "command": "\"/exec 'sleep 15'\"",
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>    "created_at": "2022-08-03 05:47:44 +0000 UTC"
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>  }
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>]
 </code></pre></div>
 </div>
 </div>
@@ -5507,16 +5516,16 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Shell</label><label for="__tabbed_3_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># start a container</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># the output will be something like: node-js-app.run.2313</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>dokku<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>sleep<span class="w"> </span><span class="m">300</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># stop the container</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>dokku<span class="w"> </span>run:stop<span class="w"> </span>--container<span class="w"> </span>node-js-app.run.2313
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># start a container</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1"># the output will be something like: node-js-app.run.2313</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>dokku<span class="w"> </span>run<span class="w"> </span>node-js-app<span class="w"> </span>sleep<span class="w"> </span><span class="m">300</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="c1"># stop the container</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>dokku<span class="w"> </span>run:stop<span class="w"> </span>--container<span class="w"> </span>node-js-app.run.2313
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>node-js-app.run.2313
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>node-js-app.run.2313
 </code></pre></div>
 </div>
 </div>
@@ -5525,12 +5534,12 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Shell</label><label for="__tabbed_4_2">Output</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>dokku<span class="w"> </span>run:stop<span class="w"> </span>node-js-app
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>dokku<span class="w"> </span>run:stop<span class="w"> </span>node-js-app
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>node-js-app.run.2313
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>node-js-app.run.574
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>node-js-app.run.2313
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>node-js-app.run.574
 </code></pre></div>
 </div>
 </div>

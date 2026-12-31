@@ -5540,7 +5540,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git:auth &lt;host&gt; [&lt;username&gt; &lt;password&gt;]           # Configures netrc authentication for a given git server
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git:auth-status &lt;host&gt; [&lt;username&gt; &lt;password&gt;]    # Reports whether the netrc entry matches the requested state
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>git:from-archive [--archive-type ARCHIVE_TYPE] &lt;app&gt; &lt;archive-url&gt; [&lt;git-username&gt; &lt;git-email&gt;] # Updates an app's git repository with a given archive file
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>git:from-image [--build-dir DIRECTORY] &lt;app&gt; &lt;docker-image&gt; [&lt;git-username&gt; &lt;git-email&gt;] # Updates an app's git repository with a given docker image
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>git:from-image [--build-dir DIRECTORY] [--force] &lt;app&gt; &lt;docker-image&gt; [&lt;git-username&gt; &lt;git-email&gt;] # Updates an app's git repository with a given docker image
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>git:generate-deploy-key                           # Generates a deploy ssh key
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>git:load-image [--build-dir DIRECTORY] &lt;app&gt; &lt;docker-image&gt; [&lt;git-username&gt; &lt;git-email&gt;] # Updates an app's git repository with a docker image loaded from stdin
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>git:sync [--build|--build-if-changes] [--skip-deploy-branch] &lt;app&gt; &lt;repository&gt; [&lt;git-ref&gt;] # Clone or fetch an app from remote git repo
@@ -5550,6 +5550,7 @@
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>git:set &lt;app&gt; &lt;key&gt; (&lt;value&gt;)                     # Set or clear a git property for an app
 <a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>git:status &lt;app&gt;                                  # Show the working tree status for an app
 </code></pre></div>
+<p>The <code>--archive-type</code> and <code>--build-dir</code> flags can be given as <code>--flag value</code> or <code>--flag=value</code>. The <code>git:from-archive</code>, <code>git:from-image</code>, <code>git:load-image</code> and <code>git:sync</code> commands refuse unknown flags and flags without a value.</p>
 <p>Git-based deployment has been the traditional method of deploying applications in Dokku. As of v0.12.0, Dokku introduces a few ways to customize the experience of deploying via <code>git push</code>. A Git-based deployment currently supports building applications via:</p>
 <ul>
 <li><a href="../../builders/cloud-native-buildpacks/">Cloud Native Buildpacks</a></li>
